@@ -1,0 +1,12 @@
+brainer_venv/
+venv/
+__pycache__/
+*.pyc
+
+# SQLite database (generated at runtime)
+brainer.db
+
+# Uploaded images (served statically, not versionnées)
+api/static/images/*
+!api/static/images/.gitkeep
+*books

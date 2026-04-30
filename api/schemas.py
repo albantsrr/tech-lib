@@ -3,7 +3,7 @@ from typing import Union
 
 from pydantic import BaseModel, ConfigDict
 
-from .models import CourseDifficulty, ExerciseType
+from .models import BookDifficulty, ExerciseType
 
 
 # ---------------------------------------------------------------------------
@@ -47,27 +47,27 @@ ExerciseContentUnion = Union[MultipleChoiceContent, CodeContent, TrueFalseConten
 
 
 # ---------------------------------------------------------------------------
-# Course
+# Book
 # ---------------------------------------------------------------------------
 
 
-class CourseCreate(BaseModel):
+class BookCreate(BaseModel):
     title: str
     slug: str
     description: str | None = None
     image: str | None = None
-    difficulty: CourseDifficulty | None = None
+    difficulty: BookDifficulty | None = None
 
 
-class CourseUpdate(BaseModel):
+class BookUpdate(BaseModel):
     title: str | None = None
     slug: str | None = None
     description: str | None = None
     image: str | None = None
-    difficulty: CourseDifficulty | None = None
+    difficulty: BookDifficulty | None = None
 
 
-class CourseResponse(BaseModel):
+class BookResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -75,7 +75,7 @@ class CourseResponse(BaseModel):
     slug: str
     description: str | None
     image: str | None
-    difficulty: CourseDifficulty | None
+    difficulty: BookDifficulty | None
     created_at: datetime
     updated_at: datetime
 
@@ -101,7 +101,7 @@ class PartResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    course_id: int
+    book_id: int
     order: int
     title: str
     description: str | None
@@ -118,7 +118,6 @@ class ChapterCreate(BaseModel):
     title: str
     slug: str
     content: str | None = None
-    synopsis: str | None = None
     image: str | None = None
 
 
@@ -128,7 +127,6 @@ class ChapterUpdate(BaseModel):
     title: str | None = None
     slug: str | None = None
     content: str | None = None
-    synopsis: str | None = None
     image: str | None = None
 
 
@@ -141,20 +139,18 @@ class ChapterListItem(BaseModel):
     title: str
     slug: str
     part_id: int | None
-    synopsis: str | None
 
 
 class ChapterResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    course_id: int
+    book_id: int
     part_id: int | None
     order: int
     title: str
     slug: str
     content: str | None
-    synopsis: str | None
     image: str | None
     created_at: datetime
     updated_at: datetime
@@ -273,8 +269,8 @@ class ChapterDetailProgressResponse(BaseModel):
     submissions: list[ExerciseSubmissionResponse]
 
 
-class CourseProgressResponse(BaseModel):
-    course_id: int
+class BookProgressResponse(BaseModel):
+    book_id: int
     total_chapters: int
     completed_chapters: int
     completion_percentage: float

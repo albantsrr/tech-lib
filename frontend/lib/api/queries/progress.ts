@@ -29,7 +29,7 @@ export const useCourseProgress = (courseSlug: string | undefined) => {
     queryKey: queryKeys.progress.course(courseSlug ?? ''),
     queryFn: async () => {
       const { data } = await apiClient.get<CourseProgressResponse>(
-        `/api/courses/${courseSlug}/progress`
+        `/api/books/${courseSlug}/progress`
       );
       return data;
     },

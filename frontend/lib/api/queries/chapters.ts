@@ -8,7 +8,7 @@ export const useChapter = (courseSlug: string, chapterSlug: string) => {
     queryKey: queryKeys.chapters.detail(courseSlug, chapterSlug),
     queryFn: async () => {
       const { data } = await apiClient.get<Chapter>(
-        `/api/courses/${courseSlug}/chapters/${chapterSlug}`
+        `/api/books/${courseSlug}/chapters/${chapterSlug}`
       );
       return data;
     },
@@ -22,7 +22,7 @@ export const useUpdateChapter = (courseSlug: string, chapterSlug: string) => {
   return useMutation({
     mutationFn: async (payload: ChapterUpdate) => {
       const { data } = await apiClient.put<Chapter>(
-        `/api/courses/${courseSlug}/chapters/${chapterSlug}`,
+        `/api/books/${courseSlug}/chapters/${chapterSlug}`,
         payload
       );
       return data;
@@ -41,7 +41,7 @@ export const useDeleteChapter = (courseSlug: string, chapterSlug: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await apiClient.delete(`/api/courses/${courseSlug}/chapters/${chapterSlug}`);
+      await apiClient.delete(`/api/books/${courseSlug}/chapters/${chapterSlug}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.courses.chapters(courseSlug) });

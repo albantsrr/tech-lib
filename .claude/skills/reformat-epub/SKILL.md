@@ -14,7 +14,7 @@ The skill orchestrates multiple specialized scripts to:
 2. Identify logical chapter boundaries semantically
 3. Normalize XHTML files into ch01.xhtml, ch02.xhtml, etc.
 4. Rename and normalize image references
-5. Generate a course-plan.json compatible with `/import-course`
+5. Generate a course-plan.json compatible with `/import-book`
 
 ## When to Use This Skill
 
@@ -76,29 +76,14 @@ This orchestrates:
    - Maintains image quality and format
 5. **Course Plan Generation**
    - Creates course-plan.json with chapters list
-   - Compatible with `/import-course` skill
+   - Compatible with `/import-book` skill
 
 **Output directory:** `books/Book-Name-normalized/`
 - Standardized XHTML files (ch01.xhtml, ch02.xhtml, ...)
 - Renamed images with predictable names
 - Generated course-plan.json
 
-### Step 3: Parse TOC (for standard EPUBs)
-
-For EPUBs with valid toc.ncx:
-
-**Script:** `.claude/skills/import-course/scripts/parse_toc.py`
-
-```bash
-python .claude/skills/import-course/scripts/parse_toc.py "books/Book Name/"
-```
-
-**Output:** `course-plan.json` with:
-- Course metadata (title, slug, description)
-- Parts structure (I, II, III, etc.)
-- Chapters list with titles and source files
-
-### Step 4: Validate Structure
+### Step 3: Validate Structure
 
 Use `epub_validator.py` to ensure the normalized structure is ready for import:
 
@@ -117,8 +102,8 @@ python .claude/skills/reformat-epub/scripts/epub_validator.py "books/Book-Name-n
 ### Step 5: Next Steps
 
 After successful normalization:
-1. Use `/import-course` to create the course structure in the database
-2. Use `/create-chapters 1`, `/create-chapters 2`, etc. to generate pedagogical content
+1. Use `/import-book` to create the book structure in the database
+2. Use `/generate-chapter` to generate content for each chapter
 
 ## Decision Tree
 
@@ -127,8 +112,8 @@ Use this logic to determine which approach to take:
 ```
 Does the EPUB have a toc.ncx file?
 ├─ YES: Is it well-formed and accurate?
-│  ├─ YES: Run parse_toc.py → course-plan.json → /import-course
-│  └─ NO:  Run normalize_epub.py → normalized structure → /import-course
+│  ├─ YES: Run parse_toc.py → course-plan.json → /import-book
+│  └─ NO:  Run normalize_epub.py → normalized structure → /import-book
 └─ NO:  Does it have nav.xhtml (EPUB 3)?
    ├─ YES: Run normalize_epub.py (handles EPUB 3)
    └─ NO:  Run normalize_epub.py (semantic detection)
@@ -233,9 +218,9 @@ Removes temporary files and caches from books directory.
 
 **Actions:**
 1. Check for toc.ncx: ✓ Found
-2. Run: `python .claude/skills/import-course/scripts/parse_toc.py "books/Fundamentals of Data Engineering/"`
+2. Run: `python .claude/skills/reformat-epub/scripts/parse_toc.py "books/Fundamentals of Data Engineering/"`
 3. Output: course-plan.json created
-4. Next: `/import-course Fundamentals of Data Engineering`
+4. Next: `/import-book Fundamentals of Data Engineering`
 
 ### Example 2: Malformed EPUB (no toc.ncx)
 
@@ -250,7 +235,7 @@ Removes temporary files and caches from books directory.
 5. Normalizer creates: `books/computer-systems-a-programmers-perspective-normalized/`
 6. Output includes: 15 chapters (ch01.xhtml - ch15.xhtml), renamed images, course-plan.json
 7. Validate: `python .claude/skills/reformat-epub/scripts/epub_validator.py "books/computer-systems-a-programmers-perspective-normalized/"`
-8. Next: `/import-course computer-systems-a-programmers-perspective-normalized`
+8. Next: `/import-book computer-systems-a-programmers-perspective-normalized`
 
 ### Example 3: Analysis Only
 
@@ -266,16 +251,15 @@ Removes temporary files and caches from books directory.
 
 **After using this skill:**
 
-1. **`/import-course`** — Creates course/parts/chapters in database
+1. **`/import-book`** — Creates book/parts/chapters in database
    - Uses the generated course-plan.json
    - Creates empty chapter placeholders
 
-2. **`/create-chapters N`** — Generates pedagogical content for chapter N
+2. **`/generate-chapter`** — Generates clean HTML5 content for each chapter
    - Reads the normalized XHTML files
-   - Extracts and summarizes content
-   - Creates exercises
+   - Produces clean HTML5 output via API
 
-3. **`/create-exercise`** — Adds additional exercises to chapters
+3. **`/create-exercise`** — Adds exercises to chapters
    - After chapters are created with content
 
 ## Troubleshooting

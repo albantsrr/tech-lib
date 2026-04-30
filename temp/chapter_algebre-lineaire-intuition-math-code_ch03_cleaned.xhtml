@@ -1,0 +1,2191 @@
+<div><p></p>
+</div>
+<h2>Chapitre 3 <br/> Multiplications vectorielles</h2>
+<p>Dans ce chapitre, nous poursuivons notre exploration du monde des vecteurs. Attention : certains passages peuvent s’avérer complexes. Ne vous découragez pas : une fois ce chapitre terminé, vous pouvez être certain(e) de réussir le reste du livre.</p>
+<p>Il existe quatre façons de multiplier deux vecteurs : le produit scalaire, le produit extérieur, la multiplication terme à terme et le produit vectoriel. Le produit scalaire est le plus important et occupe la majeure partie de ce chapitre.</p>
+<h3>3.1 Produit scalaire vectoriel : Algèbre</h3>
+<p>Le produit scalaire, également appelé produit intérieur (à ne pas confondre avec le produit scalaire-vectoriel), est l'une des opérations les plus importantes de l'algèbre linéaire. Il constitue l'élément de base du calcul à partir duquel sont construits de nombreuses opérations et algorithmes, tels que la convolution, la corrélation, la transformée de Fourier, la multiplication matricielle, le filtrage du signal, etc.</p>
+<p>Le produit scalaire est un nombre unique qui renseigne sur la relation entre deux vecteurs. C'est pourquoi on l'appelle parfois « produit scalaire ». On parle de « produit intérieur » lorsque les deux vecteurs sont des fonctions continues. Par souci de cohérence, j'utiliserai uniquement le terme « produit scalaire ».</p>
+<p>Algébriquement, pour calculer le produit scalaire, on multiplie les éléments correspondants des deux vecteurs, puis on somme tous les produits obtenus. Dans l'encadré de la page suivante, les trois termes du milieu présentent les différentes notations du produit scalaire, tandis que le dernier terme donne la définition algébrique.</p>
+<p>Titre de l'encadré d'équation : Le produit scalaire</p><table>
+<tr>
+<td>Î± = a â‹… b = âŸ¨ a , b âŸ© = a <sup>T</sup> b = ∪‘ <sub> <span>i</span> <span>=1</span> </sub> <sup> <span>n</span> </sup> a<sub> <span>i</span> </sub> b<sub> <span>i</span> </sub></td><td></td>
+<td>
+ (3.1)</td>
+</tr>
+</table>
+<p> </p>
+__________________________________________________________________
+<p>Un exemple :</p><table>
+<tr>
+<td><img alt="[ ] 1 2 3 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00143.jpg"/>
+<span>un&lt;…</span><img alt="[ ] 5 6 7 8" src="/api/images/algebre-lineaire-intuition-math-code/Image00144.jpg"/>
+</td>
+<td>
+= 1
+<span>UN-</span>5 + 2
+<span>UN-</span>6 + 3
+<span>UN-</span>7 + 4
+<span>UN-</span>8
+</td>
+<td></td>
+<td></td>
+</tr>
+<tr><td></td>
+<td>
+= 5 + 12 + 21 + 32
+</td>
+<td></td>
+<td></td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>70</span>
+</td>
+<td></td>
+<td></td>
+</tr>
+</table>
+<p>J'utiliserai principalement la notation a <sup>T</sup> b pour des raisons qui deviendront claires après avoir appris la multiplication matricielle.</p>
+<p>Pourquoi le produit scalaire nécessite-t-il deux vecteurs de même dimension ? Essayez de calculer le produit scalaire entre les deux vecteurs suivants :</p><table>
+<tr>
+<td>
+<div><img alt="âŒŠ 3âŒ‹ âŒŠ âŒ‹ | 4| âˆ’ 2 || 5||â‹…|| 0|| = 3Ã— âˆ’ 2+ 4Ã—0 + 5Ã—1 + 0Ã—8 + 2Ã—??? |âŒˆ 0|âŒ‰ âŒˆ 1âŒ‰ 2 8 " src="/api/images/algebre-lineaire-intuition-math-code/Image00145.jpg"/>
+</div>
+</td>
+</tr>
+</table>
+<p>L'opération est impossible car il n'y a rien à multiplier par le dernier élément du vecteur de gauche. Par conséquent, le produit scalaire n'est défini qu'entre deux vecteurs de même dimension.</p>
+<p>On peut calculer le produit scalaire d'un vecteur avec lui-même. L'équation 3.2 montre que ce produit est égal à la somme des carrés de ses éléments et se note ∇a∇. Le terme ∇a∇ est appelé la norme, la longueur ou le carré du vecteur a. Ainsi, le produit scalaire d'un vecteur avec lui-même est appelé le carré de sa norme, le carré de sa longueur ou le carré de sa norme.</p><section>
+<aside>
+<p><sup>1</sup> Si le vecteur est centré sur la moyenne (la moyenne de tous les éléments du vecteur est soustraite de chaque élément), alors le produit scalaire d'un vecteur avec lui-même est appelé variance dans le jargon statistique.</p></aside>
+</section>
+<table>
+<tr>
+<td>
+<div><img alt=" T 2 âˆ‘n âˆ‘n 2 a a = âˆ¥aâˆ¥ = aiai = ai i=1 i=1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00146.jpg"/>
+</div>
+</td>
+<td>(3.2)</td>
+</tr>
+</table>
+<p></p>
+<p>Je suppose qu'une petite voix dans votre tête se demande si l'on parle de longueur parce qu'elle correspond à la longueur géométrique du vecteur. Votre intuition est juste, comme vous le découvrirez bientôt. Mais d'abord, nous devons aborder certaines propriétés du produit scalaire qui peuvent être démontrées algébriquement.</p>
+<p>Il existe plusieurs façons de calculer le produit scalaire en Python et en MATLAB ; je vais vous en présenter une.</p>
+
+<figcaption>
+<span>Bloc de code 3.1 :</span>
+<span>Python</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([2,5,4,7])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([4,1,0,2])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>dp</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>point</span><span>(</span>
+<span>v1</span><span>,</span>
+<span>v2</span><span>)</span>
+</div>
+
+<figcaption>
+<span>Bloc de code 3.2 :</span>
+<span>MATLAB</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[2</span>
+<span>UN</span><span>5</span>
+<span>UN</span><span>4</span>
+<span>UN</span>
+<span>7];</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[4</span>
+<span>UN</span><span>1</span>
+<span>UN</span><span>0</span>
+<span>UN</span>
+<span>2];</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>dp</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>point</span><span>(</span>
+<span>v1</span><span>,</span>
+<span>v2</span><span>)</span>
+</div>
+<p></p>
+<h3>3.2 Propriétés du produit scalaire</h3>
+<p>Propriété associative. La propriété associative du produit scalaire peut s'interpréter de deux manières. Premièrement, il s'agit de la propriété associative du produit scalaire d'un vecteur avec un scalaire. En réalité, c'est simplement la propriété associative de la multiplication scalaire-vecteur, implicite dans le produit scalaire ; ce n'est donc rien de nouveau. Je la mentionne ici car elle est importante pour les démonstrations présentées plus loin dans cet ouvrage.</p><section>
+<aside>
+<p><sup>2</sup> La loi d'associativité stipule que les parenthèses peuvent être déplacées, par exemple : (x + y) + z = x + (y + z) et x(yz) = (xy)z</p></aside>
+</section>
+<table>
+<tr>
+<td>
+<div><img alt="Î³(uTv ) = (Î³uT)v = uT(Î³v) = (uTv )Î³ " src="/api/images/algebre-lineaire-intuition-math-code/Image00147.jpg"/>
+</div>
+</td>
+<td>(3.3)</td>
+</tr>
+</table>
+<p></p>
+<p>Mais c'est la seconde interprétation à laquelle la plupart des gens font référence lorsqu'ils parlent de produits scalaires. Prenons trois vecteurs et examinons ce qui se passe lorsque l'on déplace les parenthèses. Autrement dit, l'affirmation suivante est-elle vraie ?</p><table>
+<tr>
+<td>
+<div><img alt=" T T T T u (v w ) = (u v) w " src="/api/images/algebre-lineaire-intuition-math-code/Image00148.jpg"/>
+</div>
+</td>
+<td>(3.4)</td>
+</tr>
+</table>
+<p>La réponse est non. Pour comprendre pourquoi, supposons que les trois vecteurs aient la même dimension. Dans ce cas, chaque membre de l'équation représente individuellement une opération mathématique valide, mais les deux membres de l'équation diffèrent. En effet, aucun des deux membres n'est un produit scalaire. Le membre de gauche de l'équation 3.4 correspond au produit vectoriel entre le vecteur ligne u et le scalaire résultant du produit scalaire v × w. Ainsi, le membre de gauche est un vecteur ligne. Même chose pour le membre de droite : il s'agit du produit vectoriel entre le scalaire u × v et le vecteur colonne w (attention à ne pas confondre avec la transposition d'un scalaire : 4 × 4 = 4).</p>
+<p>Par conséquent, les deux côtés de l'équation ne sont pas égaux ; ils ne satisferaient même pas à une « égalité souple » consistant à avoir les mêmes éléments mais dans une orientation différente.</p>
+<p>Prenons un exemple rapide pour que ce soit bien clair.</p><p></p>
+<div><img alt=" [ ] [ ] [ ] u = 1 , v = 1 , w = 2 2 3 3 " src="/api/images/algebre-lineaire-intuition-math-code/Image00149.jpg"/>
+</div>
+<p></p>
+<table>
+<tr>
+<td>
+<span>vous</span>
+<sup>T</sup><img alt="( T ) v w" src="/api/images/algebre-lineaire-intuition-math-code/Image00150.jpg"/>
+</td>
+<td>
+=
+<img alt="[ ] 1 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00151.jpg"/>
+<img alt="([ ][2]) 1 3 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00152.jpg"/>
+=
+<img alt="[ ] 11 22" src="/api/images/algebre-lineaire-intuition-math-code/Image00153.jpg"/>
+</td>
+<td>
+ (3.5)</td>
+</tr>
+<tr>
+<td><img alt="( ) uTv" src="/api/images/algebre-lineaire-intuition-math-code/Image00154.jpg"/>
+<sup>T</sup>
+<span>w</span></td>
+<td>
+=
+<img alt="([ ][ ]) 1 2 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00155.jpg"/>
+<sup>T</sup><img alt="[ ] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00156.jpg"/>
+=
+<img alt="[ ] 14 21" src="/api/images/algebre-lineaire-intuition-math-code/Image00157.jpg"/>
+</td>
+<td>
+ (3.6)</td>
+</tr>
+</table>
+<p>Et c'est encore pire : si les trois vecteurs ont des dimensions différentes, alors l'un ou les deux membres de l'équation 3.4 pourraient même être invalides. Je vous laisse le soin de le démontrer, mais imaginez ce qui se passerait si les dimensions de u, v et w étaient respectivement de 3, 3 et 4.</p>
+<p>La conclusion est donc que le produit scalaire vectoriel ne respecte pas la propriété d'associativité. (Pour compliquer les choses, la multiplication matricielle, elle, respecte bien la propriété d'associativité, mais au moins vous n'aurez pas à vous en préoccuper avant plusieurs chapitres.)</p>
+<p>Propriété commutative La propriété commutative est vérifiée pour le produit scalaire des vecteurs. Cela signifie que vous pouvez inverser l'ordre des vecteurs qui sont « produits scalaires » (je ne sais pas si « produit scalaire » peut être utilisé comme un verbe, mais vous comprenez l'idée), et le résultat est le même.</p>
+<p>Titre de l'encadré d'équation : Le produit scalaire est commutatif</p><table>
+<tr>
+<td>
+<span>un</span>
+<sup>T</sup>
+<span>b</span>=
+<span>b</span>
+<sup>T</sup>
+<span>un</span></td>
+<td></td>
+<td>
+ (3.7)</td>
+</tr>
+</table>
+<p> </p>
+________________________________________________________________________________________________________
+<p>La commutativité est vérifiée car le produit scalaire est calculé élément par élément, et chaque multiplication élément par élément est simplement le produit de deux scalaires. La multiplication par un scalaire étant commutative, le produit scalaire l'est également.</p><table>
+<tr>
+<td>
+<div><img alt="âˆ‘n âˆ‘n aibi = biai i=1 i=1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00158.jpg"/>
+</div>
+</td>
+<td>(3.8)</td>
+</tr>
+</table>
+<p></p>
+<p>Propriété distributive Celle-ci est également valable pour le produit scalaire, et elle s'avère très importante <sup>3</sup> pour montrer le lien entre la définition algébrique du produit scalaire et la définition géométrique du produit scalaire, que vous découvrirez ci-dessous.</p><section>
+<aside>
+<p><sup>3</sup> La loi de distributivité stipule que les scalaires se distribuent à l'intérieur des parenthèses, par exemple, a(b + c) = ab + ac</p></aside>
+</section>
+<p>Lorsqu'on examine l'équation ci-dessous, il faut garder à l'esprit que la somme de deux vecteurs est simplement un autre vecteur. (Il va sans dire que l'équation 3.9 n'est valable que si les trois vecteurs ont la même dimension.)</p>
+<p>Titre de l'encadré d'équation : Le produit scalaire est distributif</p><table>
+<tr>
+<td>
+<span>w</span>
+<sup>T</sup>(
+<span>vous</span>+
+<span>v</span>) =
+<span>w</span>
+<sup>T</sup>
+<span>vous</span>+
+<span>w</span>
+<sup>T</sup>
+<span>v</span></td>
+<td></td>
+<td>
+ (3.9)</td>
+</tr>
+</table>
+<p> </p>
+__________________________________________________________________
+<p>La propriété distributive stipule que l'on peut décomposer un produit scalaire en la somme de deux produits scalaires en décomposant l'un des vecteurs en la somme de deux vecteurs. Réciproquement, on peut combiner deux produits scalaires en un seul en additionnant deux vecteurs, à condition que les deux produits scalaires aient un vecteur commun (dans cet exemple, w).</p>
+<p>Pourquoi l'équation 3.9 est-elle vraie ? Cela tient à la définition du produit scalaire comme la somme de multiplications terme à terme. Les termes communs peuvent être regroupés dans plusieurs sommes, ce qui nous amène à ce qui suit :</p><table>
+<tr>
+<td>
+<div><img alt="âˆ‘n âˆ‘n âˆ‘n wi(ui + vi) = wiui + wivi i=1 i=1 i=1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00159.jpg"/>
+</div>
+</td>
+<td>(3.10)</td>
+</tr>
+</table>
+<p></p>
+<p>Les exemples numériques aident toujours à développer l'intuition. Voyons cela de plus près :</p><div><img alt=" [ ] [ ] [ ] 1 1 2 u = 2 , v = 3 , w = 3 " src="/api/images/algebre-lineaire-intuition-math-code/Image00160.jpg"/>
+</div>
+<p></p>
+<table>
+<tr>
+<td>
+<span>w</span>
+<sup>T</sup>(
+<span>vous</span>+
+<span>v</span>)
+</td>
+<td>
+=
+<img alt="[2 3]" src="/api/images/algebre-lineaire-intuition-math-code/Image00161.jpg"/>
+<img alt="( [ ] [ ]) 1 + 1 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00162.jpg"/>
+=
+<img alt="[2 3]" src="/api/images/algebre-lineaire-intuition-math-code/Image00163.jpg"/>
+<img alt="[ ] 2 5" src="/api/images/algebre-lineaire-intuition-math-code/Image00164.jpg"/>
+= 19
+</td>
+<td>
+ (3.11)</td>
+</tr>
+<tr>
+<td>
+<span>w</span>
+<sup>T</sup>
+<span>vous</span>+
+<span>w</span>
+<sup>T</sup>
+<span>v</span></td>
+<td>
+=
+<img alt="[ ] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00165.jpg"/>
+<img alt="[ ] 1 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00166.jpg"/>
++
+<img alt="[ ] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00167.jpg"/>
+<img alt="[ ] 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00168.jpg"/>
+= 8 + 11 = 19
+</td>
+<td>
+ (3.12)</td>
+</tr>
+</table>
+<p>L'équation 3.13 ci-dessous illustre l'application de la distributivité au produit scalaire d'un vecteur avec lui-même, ce vecteur étant exprimé comme la somme de deux vecteurs. Vous savez déjà que le produit scalaire d'un vecteur avec lui-même est égal au carré de sa norme ; l'équation ci-dessous développe cette notion.</p><table>
+<tr>
+<td>
+(
+<span>vous</span>+
+<span>v</span>)
+<sup>T</sup>(
+<span>vous</span>+
+<span>v</span>) =
+<span>↥</span>
+<span>vous</span>+
+<span>v</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+</td>
+<td>
+=
+<span>vous</span>
+<sup>T</sup>
+<span>vous</span>+ 2
+<span>vous</span>
+<sup>T</sup>
+<span>v</span>+
+<span>v</span>
+<sup>T</sup>
+<span>v</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>↥</span>
+<span>vous</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
++
+<span>↥</span>
+<span>v</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
++ 2
+<span>vous</span>
+<sup>T</sup>
+<span>v</span></td>
+<td>
+ (3.13)</td>
+</tr>
+</table>
+<p>Remarquez que la combinaison de u <sup>T</sup> v et v <sup>T</sup> u en 2 u <sup>T</sup> v est valide en raison de la propriété de commutativité.</p>
+<p>Ce résultat peut sembler être un exercice académique sans intérêt, mais il ne l'est pas : l'équation 3.13 nous permettra de relier les interprétations algébriques et géométriques du produit scalaire.</p>
+<p>Inégalité de Cauchy-Schwarz L'inégalité de Cauchy-Schwarz fournit une borne supérieure pour le produit scalaire de deux vecteurs. Plus précisément, l'inégalité est :</p><table>
+<tr>
+<td>
+<div><img alt="|vTw | â‰¤ âˆ¥vâˆ¥âˆ¥w âˆ¥ " src="/api/images/algebre-lineaire-intuition-math-code/Image00169.jpg"/>
+</div>
+</td>
+<td>(3.14)</td>
+</tr>
+</table>
+<p>En anglais, cette inégalité signifie que le module (valeur absolue) du produit scalaire de deux vecteurs n'est pas supérieur au produit des normes de ces vecteurs. Les expressions seront égales lorsque l'un des vecteurs est une version mise à l'échelle de l'autre, c'est-à-dire lorsque v = √w.</p>
+<p>L'inégalité de Cauchy-Schwarz est fréquemment utilisée en algèbre linéaire. Dans cet ouvrage, elle intervient notamment pour la normalisation de la forme quadratique d'une matrice (chapitre 17), qui constitue un élément fondamental de l'analyse en composantes principales (chapitre 19).</p>
+<p>Il existe de nombreuses démonstrations de cette inégalité ; je vais en présenter une qui repose sur la perspective géométrique du produit scalaire. Retenez bien cette inégalité, nous y reviendrons dans quelques pages.</p>
+<p>Exercices pratiques : Calculez le produit scalaire entre les paires de vecteurs suivantes.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[ ] âˆ’ 4 âˆ’ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00170.jpg"/>
+<sup>T</sup><img alt="[ ] 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00171.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[ ] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00172.jpg"/>
+<sup>T</sup><img alt="[ ] 2 âˆ’ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00173.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="[ ] 7 âˆ’ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00174.jpg"/>
+<sup>T</sup><img alt="[ ] âˆ’ 7 âˆ’ 24" src="/api/images/algebre-lineaire-intuition-math-code/Image00175.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="[ ] 3âˆ•2 4âˆ•5" src="/api/images/algebre-lineaire-intuition-math-code/Image00176.jpg"/>
+<sup>T</sup><img alt="[ ] 2âˆ•3 âˆ’ 5âˆ•4" src="/api/images/algebre-lineaire-intuition-math-code/Image00177.jpg"/>
+</dd>
+<dt>
+<span>e)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 0 âŒˆ 1âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00178.jpg"/>
+<sup>T</sup><img alt="âŒŠ âŒ‹ âˆ’ 2 âŒˆâˆ’ 1âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00179.jpg"/>
+</dd>
+<dt>
+<span>f)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âŒˆ4 âŒ‰ 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00180.jpg"/>
+<sup>T</sup><img alt="âŒŠ âŒ‹ âŒˆ4âŒ‰ 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00181.jpg"/>
+</dd>
+<dt>
+<span>g)</span></dt>
+<dd><img alt="âŒŠ 7âˆ•2âŒ‹ âŒˆ âˆ’ 3âŒ‰ 6" src="/api/images/algebre-lineaire-intuition-math-code/Image00182.jpg"/>
+<sup>T</sup><img alt="âŒŠ10 âŒ‹ âŒˆ3.5âŒ‰ âˆ’ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00183.jpg"/>
+</dd>
+<dt>
+<span>h)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 81 âŒˆ 3 âŒ‰ 9" src="/api/images/algebre-lineaire-intuition-math-code/Image00184.jpg"/>
+<sup>T</sup><img alt="13" src="/api/images/algebre-lineaire-intuition-math-code/Image00185.jpg"/>
+<img alt="âŒŠ âŒ‹ 1 âŒˆ1âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00186.jpg"/>
+</dd>
+</dl>
+<p>Réponses</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd>-10</dd>
+<dt>
+<span>b)</span></dt>
+<dd>-5</dd>
+<dt>
+<span>c)</span></dt>
+<dd>-1</dd>
+<dt>
+<span>d)</span></dt>
+<dd>0</dd>
+<dt>
+<span>e)</span></dt>
+<dd>-1</dd>
+<dt>
+<span>f)</span></dt>
+<dd>26</dd>
+<dt>
+<span>g)</span></dt>
+<dd>1/2</dd>
+<dt>
+<span>h)</span></dt>
+<dd>
+31 = (81+3+9)
+<span>un•</span>3
+</dd>
+</dl>
+_______________________________________________<p></p>
+<h3>3.3 Produit scalaire vectoriel : Géométrie</h3>
+<p>Géométriquement, le produit scalaire est égal au cosinus de l'angle entre les deux vecteurs, multiplié par leurs normes. Cela semble très différent de la définition algébrique, et il n'est pas intuitif qu'il s'agisse de la même opération. Dans cette section, nous découvrirons certaines propriétés et implications de la formule géométrique du produit scalaire ; puis, dans la section suivante, vous verrez que les formules géométrique et algébrique sont simplement deux manières différentes d'exprimer le même concept.</p>
+<p>Titre de l'encadré : Définition géométrique du produit scalaire</p><table>
+<tr>
+<td>
+<span>un</span>
+<sup>T</sup>
+<span>b</span>=
+<span>↥</span>
+<span>un</span>
+<span>↥↥</span>
+<span>b</span>
+<span>↥</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td></td>
+<td>
+ (3.15)</td>
+</tr>
+</table>
+<p> </p>
+__________________________________________________________________
+<p>Notez que si les deux vecteurs ont une longueur unitaire (| a | = | b | = 1 ), alors l'équation 3.15 se réduit au cosinus de l'angle entre les deux vecteurs.</p>
+<p>L'équation 3.15 peut être réécrite pour donner une expression de l'angle entre deux vecteurs.</p><table>
+<tr>
+<td><img alt=" 4In statistics, Equation 3.16 with suitable normalization is called the Pearson correlation T 4coefficient. More on this in Chapter 18! cos(ðœƒab) = -a--b-- ( ) âˆ¥aâˆ¥âˆ¥bâˆ¥ âˆ’1 -aTb--- ðœƒab = cos âˆ¥aâˆ¥âˆ¥b âˆ¥ " src="/api/images/algebre-lineaire-intuition-math-code/Image00187.jpg"/>
+
+</td>
+<td><br/>
+(3.16)<br/>
+<br/>
+(3.17)<br/>
+</td>
+</tr>
+</table>
+One of the interesting features of Equation <a href="text00004.html#x5-57006r17">3.17</a>
+ is that it generalizes the concept of an angle between two lines in 2D, to an angle between two vectors in any higher-dimensional space.
+<p>Le signe du produit scalaire entre deux vecteurs est entièrement déterminé par l'angle entre ces deux vecteurs. Cette relation est fondamentale et offre une intuition géométrique pour pratiquement toutes les applications du produit scalaire (et elles sont nombreuses, comme vous le découvrirez tout au long de ce livre et lors de vos explorations de l'algèbre linéaire).</p>
+<p>Tout d'abord, comprenons pourquoi le signe du produit scalaire est déterminé exclusivement par l'angle entre les deux vecteurs. L'équation 3.15 indique que le produit scalaire est le produit de trois quantités : deux normes et un cosinus. Les normes représentent des longueurs et ne peuvent donc pas être négatives (elles peuvent être nulles pour le vecteur nul, mais supposons pour l'instant que nous travaillions avec des vecteurs de norme non nulle). Le cosinus d'un angle peut varier entre -1 et +1. Ainsi, les deux premiers termes (∇a∇∇b∇) sont nécessairement non négatifs, ce qui signifie que le cosinus de l'angle entre les deux vecteurs détermine à lui seul si le produit scalaire est positif ou négatif.</p><figure>
+<p><img alt="PIC" src="/api/images/algebre-lineaire-intuition-math-code/Image00188.jpg"/>
+</p>
+<figcaption>
+<span>Figure 3.1 :</span>
+<span>Cercle trigonométrique. L'abscisse de chaque point correspond au cosinus de l'angle formé par l'origine et ce point.</span></figcaption>
+</figure>
+<p>Dans cette optique, nous pouvons regrouper les produits scalaires en cinq catégories selon l'angle entre les vecteurs (Figure 3.2) (dans la liste ci-dessous, ðœƒ est l'angle entre les deux vecteurs et Î± est le produit scalaire) :</p><dl>
+<dt>1.</dt>
+<dd>ðœƒ &lt; 90 <sup> <span>âˆ˜</span> </sup> →’ Î± &gt; 0 . Le cosinus d'un angle aigu est toujours positif, donc le produit scalaire sera positif.</dd><dt>2.</dt>
+<dd>ðœƒ &gt; 90 <sup> <span>âˆ˜</span> </sup> →’ Î± &lt; 0 . Le cosinus d'un angle obtus est toujours négatif, donc le produit scalaire sera négatif.</dd><dt>3.</dt>
+<dd>ðœƒ = 90 <sup> <span>âˆ˜</span> </sup> →’ Î± = 0. Le cosinus d'un angle droit est nul, donc le produit scalaire est nul, quelles que soient les normes des vecteurs. Ce cas est si important qu'il porte un nom spécifique : l'orthogonalité. <sup>5</sup> Retenez que si deux vecteurs se coupent à angle droit, leur produit scalaire est exactement nul, et on dit qu'ils sont orthogonaux. Ce concept fondamental est essentiel en statistiques, en apprentissage automatique, en décomposition spectrale, en décomposition en valeurs singulières (SVD), en transformée de Fourier, etc. Le symbole de perpendicularité est un « T » inversé. On peut donc écrire que deux vecteurs sont orthogonaux comme w → v.</dd><dt>4.</dt>
+<dd>Soit ðœƒ = 0 <sup> <span>âˆ˜</span> </sup> → Î± = ← a ← ← b ←. Le cosinus de 0 est 1, donc le produit scalaire se réduit au produit des normes des deux vecteurs. On dit alors que les vecteurs sont colinéaires (c'est-à-dire sur la même droite). Cela signifie également que le produit scalaire d'un vecteur avec lui-même est simplement ← a ← <sup> <span>2</span> </sup>, ce qui correspond au résultat obtenu algébriquement dans l'équation 3.2.</dd><dt>5.</dt>
+<dd>ðœƒ = 180 <sup> <span>âˆ˜</span> </sup> → Î± = → → a → → b → . Il s'agit essentiellement de la même situation que ci-dessus, mais avec un signe négatif car cos (180 <sup> <span>âˆ˜</span> </sup> ) = → 1 . On parle toujours de colinéarité.</dd></dl>
+<figure>
+<p><img alt="PIC" src="/api/images/algebre-lineaire-intuition-math-code/Image00189.gif"/>
+</p>
+<section>
+<aside>
+<p><sup>5</sup> Important : Les vecteurs sont orthogonaux lorsqu'ils se rencontrent à un angle de 90 <sup> <span>âˆ˜</span> </sup>, et les vecteurs orthogonaux ont un produit scalaire de 0.</p></aside>
+</section>
+<figcaption>
+<span>Figure 3.2 :</span>
+<span>Déductions possibles sur le signe du produit scalaire (α) à partir de l'angle (θ) entre les deux vecteurs. La visualisation est en 2D, mais les termes et les conclusions s'appliquent à un nombre quelconque de dimensions.</span></figcaption>
+</figure>
+<p>Il convient de rappeler que la valeur du produit scalaire dépend des trois termes (les valeurs des deux vecteurs et le cosinus de l'angle) ; la discussion ci-dessus ne concerne que le signe du produit scalaire (négatif, nul ou positif).</p>
+<h3>3.4 Équivalence algébrique et géométrique</h3>
+<p>Avez-vous été surpris de constater à quel point les équations algébriques et géométriques du produit scalaire étaient différentes ? Il est difficile de percevoir leur similitude, mais elles sont pourtant identiques, et c’est ce que nous allons découvrir maintenant. Les deux expressions sont reproduites ci-dessous pour plus de clarté.</p><table>
+<tr>
+<td>
+<div><img alt=" n aTb = âˆ‘ ab = âˆ¥aâˆ¥âˆ¥bâˆ¥cos(ðœƒ ) i=1 ii ab " src="/api/images/algebre-lineaire-intuition-math-code/Image00190.jpg"/>
+</div>
+</td>
+<td>(3.18)</td>
+</tr>
+</table>
+<p></p>
+<p>Démontrer l'équivalence entre les formulations algébrique et géométrique du produit scalaire nécessite de savoir que ce dernier est distributif et commutatif (équations 3.7 et 3.9) et de connaître une formule géométrique appelée loi des cosinus. Je vais commencer par démontrer la loi des cosinus, puis vous verrez comment elle permet de démontrer l'équation 3.18.</p>
+<p>La loi des cosinus est une extension du théorème de Pythagore (a + b = c) (on peut aussi considérer le théorème de Pythagore comme un cas particulier de la loi des cosinus). La loi des cosinus donne une formule pour la longueur du côté c, connaissant les longueurs des côtés a et b et l'angle entre a et b (figure 3.3).</p><figure>
+<p><img alt="PIC" src="/api/images/algebre-lineaire-intuition-math-code/Image00191.jpg"/>
+</p>
+<figcaption>
+<span>Figure 3.3 :</span>
+<span>Loi des cosinus. Le but est de trouver la longueur de c connaissant les longueurs a et b, et l'angle entre elles.</span></figcaption>
+</figure>
+<p>Maintenant, si ðœƒ <sub> <span>bc</span> </sub> = 90 <sup> <span>âˆ˜</span> </sup> , alors nous avons un triangle rectangle et le théorème de Pythagore s'applique. Mais comment calculer c sans angle droit ? L'astuce consiste à créer des angles droits. Plus précisément, nous découpons le triangle en deux morceaux, chacun étant un triangle rectangle (figure 3.4).</p><figure>
+<p><img alt="PIC" src="/api/images/algebre-lineaire-intuition-math-code/Image00192.jpg"/>
+</p>
+<figcaption>
+<span>Figure 3.4 :</span>
+<span>La loi des cosinus, partie 2.</span></figcaption>
+</figure>
+<p>Maintenant, c est l'hypoténuse du triangle rectangle a <sub> <span>1</span> </sub> - b <sub> <span>2</span> </sub> - c. L'objectif est donc de trouver a <sub> <span>1</span> </sub> et b <sub> <span>2</span> </sub>. Nous allons devoir nous replonger dans nos souvenirs de lycée, et notamment dans la règle Soh-Cah-Toa qui relie le rapport des côtés d'un triangle à leurs angles. Commençons par définir a <sub> <span>1</span> </sub> en fonction de a et de l'angle entre a et b :</p><p></p>
+<table>
+<tr>
+<td>
+<span>péché</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+=
+<img alt="a1 a" src="/api/images/algebre-lineaire-intuition-math-code/Image00193.jpg"/>
+</td>
+<td>
+ (3.19)</td>
+</tr>
+<tr>
+<td>
+<span>un</span><sub>
+<span>1</span>
+</sub>
+</td>
+<td>
+=
+<span>un</span>
+<span>péché</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.20)</td>
+</tr>
+</table>
+<p>Nous pouvons résoudre pour b<sub> <span>1</span> </sub> de manière similaire :</p><table>
+<tr>
+<td>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+=
+<img alt="b1 a-" src="/api/images/algebre-lineaire-intuition-math-code/Image00194.jpg"/>
+</td>
+<td>
+ (3.21)</td>
+</tr>
+<tr>
+<td>
+<span>b</span><sub>
+<span>1</span>
+</sub>
+</td>
+<td>
+=
+<span>un</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.22)</td>
+</tr>
+</table>
+<p>Ensuite, nous devons trouver une expression pour b <sub> <span>2</span> </sub>. L'astuce consiste ici à exprimer b <sub> <span>2</span> </sub> en fonction de quantités que nous connaissons déjà.</p><table>
+<tr>
+<td>
+<span>b</span></td>
+<td>
+=
+<span>b</span><sub>
+<span>1</span>
+</sub>
++
+<span>b</span><sub>
+<span>2</span>
+</sub>
+</td>
+<td>
+ (3.23)</td>
+</tr>
+<tr>
+<td>
+<span>b</span><sub>
+<span>2</span>
+</sub>
+</td>
+<td>
+=
+<span>b</span>
+<span>un'</span>
+<span>b</span><sub>
+<span>1</span>
+</sub>
+</td>
+<td>
+ (3.24)</td>
+</tr>
+<tr>
+<td>
+<span>b</span><sub>
+<span>2</span>
+</sub>
+</td>
+<td>
+=
+<span>b</span>
+<span>un'</span>
+<span>un</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.25)</td>
+</tr>
+</table>
+<p>À ce stade, nous avons créé un triangle rectangle dont les longueurs des côtés sont définies en fonction des valeurs initiales a et b, ce qui signifie que nous pouvons appliquer le théorème de Pythagore à ces quantités. À partir de là, il suffit d'effectuer quelques calculs algébriques pour arriver à la loi des cosinus de l'équation 3.30 :</p><p></p>
+<table>
+<tr>
+<td>
+<span>c</span><sup>
+<span>2</span>
+</sup>
+</td>
+<td>
+=
+<span>un</span><sub>
+<span>1</span>
+</sub>
+<sup>
+<span>2</span>
+</sup>
++
+<span>b</span><sub>
+<span>2</span>
+</sub>
+<sup>
+<span>2</span>
+</sup>
+</td>
+<td>
+ (3.26)</td>
+</tr>
+<tr><td></td>
+<td>
+= (
+<span>un</span>
+<span>péché</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+))
+<sup>
+<span>2</span>
+</sup>
++ (
+<span>b</span>
+<span>un'</span>
+<span>un</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+))
+<sup>
+<span>2</span>
+</sup>
+</td>
+<td>
+ (3.27)</td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>un</span><sup>
+<span>2</span>
+</sup>
+<span>péché</span><sup>
+<span>2</span>
+</sup>
+(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+) +
+<span>b</span><sup>
+<span>2</span>
+</sup>
++
+<span>un</span><sup>
+<span>2</span>
+</sup>
+<span>cos</span><sup>
+<span>2</span>
+</sup>
+(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+<span>un'</span>2
+<span>ab</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.28)</td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>un</span><sup>
+<span>2</span>
+</sup>
+(
+<span>péché</span><sup>
+<span>2</span>
+</sup>
+(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+) +
+<span>cos</span><sup>
+<span>2</span>
+</sup>
+(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)) +
+<span>b</span><sup>
+<span>2</span>
+</sup>
+<span>un'</span>2
+<span>ab</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.29)</td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>un</span><sup>
+<span>2</span>
+</sup>
++
+<span>b</span><sup>
+<span>2</span>
+</sup>
+<span>un'</span>2
+<span>ab</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+</td>
+<td>
+ (3.30)</td>
+</tr>
+</table>
+<p>Rappelons l'identité trigonométrique selon laquelle cos <sup> <span>2</span> </sup> ( ðœƒ ) + sin <sup> <span>2</span> </sup> ( ðœƒ ) = 1 . Remarquez que lorsque ðœƒ <sub> <span>ab</span> </sub> = 90 <sup> <span>âˆ˜</span> </sup> , le troisième terme de l'équation 3.30 disparaît et nous obtenons le théorème de Pythagore familier.</p>
+<p>Je me rends compte que c'était une digression un peu longue, mais nous avons besoin de la loi des cosinus pour prouver l'équivalence entre les équations algébriques et géométriques du produit scalaire.</p>
+<p>Revenons à nos moutons. Au lieu de considérer les longueurs des triangles comme a, b et c, nous pouvons considérer les bords des triangles comme des vecteurs a, b et c, et donc leurs longueurs sont ∇a∇, ∇b∇ et ∇c∇.</p>
+<p>Par conséquent, nous pouvons écrire l'équation 3.30 comme suit :</p><table>
+<tr>
+<td>
+<div><img alt=" 2 2 2 2 a +b âˆ’ 2ab cos(ðœƒab) = âˆ¥aâˆ¥ + âˆ¥bâˆ¥ âˆ’ 2âˆ¥aâˆ¥âˆ¥bâˆ¥cos(ðœƒab) " src="/api/images/algebre-lineaire-intuition-math-code/Image00195.jpg"/>
+</div>
+</td>
+<td>(3.31)</td>
+</tr>
+</table>
+<p></p>
+<p>Maintenant que nous considérons ces côtés du triangle comme des vecteurs, nous pouvons réécrire le vecteur c comme la soustraction des vecteurs a et b (voir figure 2.5) : c = a − b. Et par conséquent,</p><div><img alt="âˆ¥câˆ¥ = âˆ¥a âˆ’ b âˆ¥ " src="/api/images/algebre-lineaire-intuition-math-code/Image00196.jpg"/>
+</div>
+<p>Dans cette optique, nous pouvons étendre la définition du vecteur c en utilisant la propriété distributive :</p><table>
+<tr>
+<td>
+<span>↥</span>
+<span>un</span>
+<span>un'</span>
+<span>b</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+= (
+<span>un</span>
+<span>un'</span>
+<span>b</span>)
+<sup>T</sup>(
+<span>un</span>
+<span>un'</span>
+<span>b</span>)
+</td>
+<td>
+=
+<span>un</span>
+<sup>T</sup>
+<span>un</span>
+<span>un'</span>2
+<span>un</span>
+<sup>T</sup>
+<span>b</span>+
+<span>b</span>
+<sup>T</sup>
+<span>b</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr><td></td>
+<td>
+=
+<span>↥</span>
+<span>un</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
++
+<span>↥</span>
+<span>b</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+<span>un'</span>2
+<span>un</span>
+<sup>T</sup>
+<span>b</span></td>
+<td>
+ (3.32)</td>
+</tr>
+</table>
+<p>Nous avons presque terminé la démonstration ; il ne nous reste plus qu’à simplifier. Remarquez que nous avons trouvé deux façons différentes d’écrire le carré de la norme de c. Égalisons-les et simplifions un peu.</p><table>
+<tr>
+<td>
+<div><img alt="âˆ¥aâˆ¥2 + âˆ¥bâˆ¥2 âˆ’ 2aTb = âˆ¥a âˆ¥2 + âˆ¥bâˆ¥2 âˆ’ 2âˆ¥aâˆ¥âˆ¥bâˆ¥cosðœƒ " src="/api/images/algebre-lineaire-intuition-math-code/Image00197.jpg"/>
+</div>
+</td>
+</tr>
+</table>
+<p>Remarquez que ∇a ∇<sup> <span>2</span> </sup> et ∇b ∇<sup> <span>2</span> </sup> apparaissent des deux côtés de l'équation ; ils s'annulent donc. Il en va de même pour le facteur ∇2. Nous arrivons ainsi à la conclusion remarquable de l'équation de départ de cette section, reproduite ici pour votre information.</p><table>
+<tr>
+<td>
+<div><img alt="aTb = âˆ¥a âˆ¥âˆ¥b âˆ¥cosðœƒ " src="/api/images/algebre-lineaire-intuition-math-code/Image00198.jpg"/>
+
+</div>
+</td>
+<td>(<a href="text00004.html#x5-57001r15">3.15</a>
+ )
+</td>
+</tr>
+</table>
+<p></p>
+<p>Ouf ! Quelle longue démonstration ! Je suis presque sûr que c'est la plus longue du livre. Mais elle était importante, car nous avons découvert que les définitions algébrique et géométrique du produit scalaire ne sont que deux interprétations différentes d'une même opération.</p>
+<p>Démonstration de l'inégalité de Cauchy-Schwarz. Je sais que vous attendiez patiemment cette démonstration. Pour rappel, voici ce que j'ai écrit à la page § : le module du produit scalaire de deux vecteurs est inférieur ou égal au produit de leurs normes. La démonstration repose sur la valeur absolue de l'équation 3.18.</p><table>
+<tr>
+<td>
+|
+<span>un</span>
+<sup>T</sup>
+<span>b</span>|
+</td>
+<td>
+=
+<span>↥</span>
+<span>un</span>
+<span>↥↥</span>
+<span>b</span>
+<span>↥|</span>
+<span>cos</span>(
+<span>ðœƒ</span><sub>
+<span>ab</span></sub>
+)
+|
+</td>
+<td>
+ (3.33)</td>
+</tr>
+<tr>
+<td>
+|
+<span>un</span>
+<sup>T</sup>
+<span>b</span>|
+</td>
+<td>
+<span>â‰¤âˆ¥</span>
+<span>un</span>
+<span>↥↥</span>
+<span>b</span>
+<span>↥</span></td>
+<td>
+ (3.34)</td>
+</tr>
+</table>
+<p>La valeur absolue du cosinus d'un angle est comprise entre 0 et 1, et par conséquent, en supprimant ce terme, il est évident que le membre de gauche ne peut pas être supérieur au membre de droite.</p>
+<p>J'ai également écrit que l'égalité est vérifiée lorsque les deux vecteurs forment un ensemble linéairement dépendant. Deux vecteurs colinéaires se coupent à un angle de 0° ou de 180°, et la valeur absolue des cosinus de ces angles est égale à 1.</p>
+<p>-|*|- Réflexion Il y a beaucoup à dire sur le produit scalaire. Rien d'étonnant à cela : le produit scalaire est l'un des éléments fondamentaux du calcul en algèbre linéaire, en statistiques et en traitement du signal. Il sert de base à une multitude d'algorithmes en mathématiques, en traitement du signal, en infographie et dans d'autres domaines. Voici quelques exemples pour vous mettre l'eau à la bouche avant de découvrir les chapitres suivants et leurs applications concrètes : en statistiques, le cosinus de l'angle entre deux vecteurs normalisés est appelé coefficient de corrélation de Pearson ; dans la transformée de Fourier, le module du produit scalaire entre un signal et une onde sinusoïdale correspond à la puissance du signal à la fréquence de l'onde sinusoïdale ; en reconnaissance de formes et en identification de caractéristiques, lorsque le produit scalaire est calculé entre plusieurs modèles et une image, le modèle dont le produit scalaire est le plus élevé identifie la forme ou la caractéristique la plus présente dans l'image. -|*|-</p><p></p>
+<h3>3.5 Combinaison pondérée linéaire</h3>
+<p>Le terme « combinaison pondérée linéaire » est si fréquent en algèbre linéaire qu'il mérite une section dédiée. Vous entendrez peut-être d'autres appellations pour cette même opération, telles que « mélange linéaire » ou « combinaison pondérée » (le terme « linéaire » étant sous-entendu). Parfois, le terme « coefficient » est utilisé à la place de « poids ».</p>
+<p>La combinaison linéaire pondérée consiste simplement à effectuer une multiplication et une addition entre un scalaire et un vecteur : prenez un ensemble de vecteurs, multipliez chaque vecteur par un scalaire quelconque, puis additionnez les résultats pour obtenir un seul vecteur.</p>
+<p>Titre de l'encadré d'équation = Combinaison pondérée linéaire</p><table>
+<tr>
+<td>
+<span>w</span>=
+<span>JE"</span><sub>
+<span>1</span>
+</sub>
+<span>v</span><sub>
+<span>1</span>
+</sub>
++
+<span>JE"</span><sub>
+<span>2</span>
+</sub>
+<span>v</span><sub>
+<span>2</span>
+</sub>
++
+<span>...</span>
++
+<span>JE"</span><sub>
+<span>n</span></sub>
+<span>v</span><sub>
+<span>n</span></sub>
+</td>
+<td></td>
+<td>
+ (3.35)</td>
+</tr>
+</table>
+<p> </p>
+__________________________________________________________________
+<p>On suppose que tous les vecteurs v <sub> <span>i</span> </sub> ont la même dimensionnalité ; sinon, l’addition est invalide. Les Î» peuvent prendre n’importe quelle valeur réelle, y compris zéro.</p>
+<p>Techniquement, vous pourriez réécrire l'équation 3.35 pour soustraire des vecteurs, mais comme la soustraction peut être gérée en définissant le Î» <sub> <span>i</span> </sub> comme négatif, il est plus facile de discuter des combinaisons pondérées linéaires en termes d'addition.</p>
+<p>Un exemple :</p><div><img alt=" âŒŠ âŒ‹ âŒŠ âŒ‹ âŒŠ âŒ‹ âŒˆ4 âŒ‰ âŒˆâˆ’ 4âŒ‰ âŒˆ1 âŒ‰ Î»1 = 1, Î»2 = 2, Î»3 = âˆ’ 3, v1 = 5 , v2 = 0 , v3 = 3 1 âˆ’ 4 2 " src="/api/images/algebre-lineaire-intuition-math-code/Image00199.jpg"/>
+</div>
+<p></p>
+<div><img alt=" âŒŠ âŒ‹ âˆ’ 7 w = Î»1v1 +Î»2v2 + Î»3v3 = âŒˆ âˆ’ 4âŒ‰ âˆ’ 13 " src="/api/images/algebre-lineaire-intuition-math-code/Image00200.jpg"/>
+</div>
+<p>Les combinaisons pondérées linéaires sont faciles à implémenter, comme le montre l'exemple de code ci-dessous. En Python, le type de données est important ; testez le comportement lorsque les vecteurs sont des listes plutôt que des tableaux NumPy. Au chapitre 6, vous apprendrez à optimiser ces calculs grâce à la multiplication matrice-vecteur.</p>
+
+<figcaption>
+<span>Bloc de code 3.3 :</span>
+<span>Python</span></figcaption>
+<div>
+<span>
+</span>
+<span>importer</span>
+<span>UN</span>
+<span>numpy</span>
+<span>UN</span>
+<span>comme</span>
+<span>UN</span>
+<span>np</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l1</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>1</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l2</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>2</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l3</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>-3</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([4,5,1])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([-4,0,-4])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v3</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([1,3,2])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l1</span><span>*</span>
+<span>v1</span>
+<span>UN</span><span>+</span>
+<span>UN</span>
+<span>l2</span><span>*</span>
+<span>v2</span>
+<span>UN</span><span>+</span>
+<span>UN</span>
+<span>l3</span><span>*</span>
+<span>v3</span></div>
+<p></p>
+
+<figcaption>
+<span>Bloc de code 3.4 :</span>
+<span>MATLAB</span></figcaption>
+<div>
+<span>
+</span>
+<span>l1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>1;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>2;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l3</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>-3;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[4</span>
+<span>UN</span><span>5</span>
+<span>UN</span>
+<span>1]â€™;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[-4</span>
+<span>UN</span><span>0</span>
+<span>UN</span>
+<span>-4]â€™;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v3</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[1</span>
+<span>UN</span><span>3</span>
+<span>UN</span>
+<span>2]â€™;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>l1</span><span>*</span>
+<span>v1</span>
+<span>UN</span><span>+</span>
+<span>UN</span>
+<span>l2</span><span>*</span>
+<span>v2</span>
+<span>UN</span><span>+</span>
+<span>UN</span>
+<span>l3</span><span>*</span>
+<span>v3</span></div>
+<h3>3.6 Le produit extérieur</h3>
+<p>Le produit extérieur est une méthode permettant de combiner deux vecteurs pour obtenir une matrice. Cette matrice a de nombreuses applications en algèbre linéaire avancée, notamment la décomposition spectrale et la décomposition en valeurs singulières, la compression d'images et le traitement du signal multivarié. Dans les chapitres suivants, vous découvrirez plus en détail les propriétés du produit extérieur, par exemple qu'il s'agit d'une matrice de rang 1. Pour l'instant, concentrons-nous sur le mécanisme de construction d'une matrice produit extérieur à partir de deux vecteurs.</p>
+<p>Commençons par quelques notions de notation. Le produit extérieur est indiqué par une notation qui peut sembler, de prime abord, similaire à celle du produit scalaire. Dans les définitions ci-dessous, v est un vecteur colonne à M éléments et w est un vecteur colonne à N éléments.</p><table>
+<tr>
+<td>Produit scalaire</td><td>
+:
+<span>v</span>
+<sup>T</sup>
+<span>w</span>= 1
+<span>UN-</span>1
+</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Produit extérieur</td><td>
+:
+<span>VW</span>
+<sup>T</sup>=
+<span>M</span>
+<span>UN-</span>
+<span>N</span></td>
+<td></td>
+<td></td>
+</tr>
+</table>
+<p>Cette notation indique que le produit scalaire (v <sup>T</sup> w ) est un tableau 1 Ã— 1 (un seul nombre ; un scalaire) tandis que le produit extérieur (vw <sup>T</sup> ) est une matrice dont les tailles sont définies par le nombre d'éléments dans les vecteurs.</p>
+<p>Contrairement au produit scalaire, les vecteurs n'ont pas besoin d'avoir la même taille pour le produit extérieur. En effet, l'expression du produit scalaire ci-dessus n'est valable que lorsque M = N, tandis que le produit extérieur est valable même si M ≠ N.</p>
+<p>Je comprends que cette notation puisse paraître étrange. Je vous assure qu'elle deviendra parfaitement claire lorsque vous étudierez la multiplication matricielle. En résumé, le produit scalaire et le produit extérieur sont des cas particuliers de la multiplication matricielle.</p>
+<p>Parlons maintenant de la création d'un produit extérieur. Il existe trois perspectives : la perspective par élément, la perspective par colonne et la perspective par ligne. Le résultat est le même ; il s'agit simplement de différentes manières d'appréhender la même opération.</p>
+<p>Perspective des éléments : Chaque élément i,j de la matrice du produit extérieur est le produit scalaire entre l'élément i <sup> <span>th</span> </sup> du premier vecteur et l'élément j <sup> <span>th</span> </sup> du second vecteur. Ceci conduit également à la formule de calcul du produit extérieur. <br/></p>
+<p>Titre de l'encadré d'équation = Le produit extérieur</p><table>
+<tr>
+<td>
+(
+<span>VW</span>
+<sup>T</sup>)
+<sub>
+<span>i,j</span></sub>
+=
+<span>v</span><sub>
+<span>je</span></sub>
+<span>w</span><sub>
+<span>j</span></sub>
+</td>
+<td></td>
+<td>
+ (3.36)</td>
+</tr>
+</table>
+<p> </p>
+________________________________________________________________________________________________________
+<p>Voici un exemple utilisant des lettres au lieu de chiffres, ce qui permet de clarifier la formule.</p><table>
+<tr>
+<td>
+<div><img alt="âŒŠ âŒ‹ âŒŠ âŒ‹ a [ ] ad ae af âŒˆbâŒ‰ d e f = âŒˆbd be bfâŒ‰ c cd ce cf " src="/api/images/algebre-lineaire-intuition-math-code/Image00201.jpg"/>
+</div>
+</td>
+</tr>
+</table>
+<p></p>
+<p>L’approche par éléments se prête bien à l’élaboration d’une formule, mais ce n’est pas toujours la meilleure façon de conceptualiser le produit final.</p>
+<p>Perspective par colonnes : Chaque colonne de la matrice produit externe est obtenue en répétant le vecteur de gauche (v, selon la notation ci-dessus) et en multipliant ce vecteur par chaque élément du vecteur ligne de droite (w <sup>T</sup>). Autrement dit, chaque colonne de la matrice produit externe résulte d'une multiplication scalaire-vecteur, où le vecteur est le vecteur colonne (répété) et le scalaire est un élément du vecteur ligne. Ainsi, le nombre de colonnes de la matrice est égal au nombre d'éléments du vecteur ligne. Notez que dans l'exemple ci-dessous, chaque colonne de la matrice produit externe est une version multipliée par le vecteur colonne de gauche.</p><div><img alt="âŒŠ âŒ‹ âŒŠ âŒ‹ 1 4 1 âˆ’ 1 ||2|| [4 1 âˆ’ 1] = || 8 2 âˆ’ 2|| âŒˆ3âŒ‰ âŒˆ12 3 âˆ’ 3âŒ‰ 4 16 4 âˆ’ 4 " src="/api/images/algebre-lineaire-intuition-math-code/Image00202.jpg"/>
+</div>
+<p>Du point de vue des lignes, vous pouvez sans doute déjà deviner comment cela va fonctionner : on construit la matrice produit extérieure ligne par ligne, en répétant le vecteur ligne M fois (pour M éléments dans le vecteur w), et en multipliant à chaque itération par l’élément du vecteur colonne. Dans l’exemple ci-dessous, remarquez que chaque ligne de la matrice produit extérieure est une version multipliée par l’échelle du vecteur ligne.</p><div><img alt="âŒŠ 4âŒ‹ âŒŠ 4 8 12 16âŒ‹ âŒˆ 1âŒ‰[1 2 3 4] = âŒˆ 1 2 3 4âŒ‰ âˆ’ 1 âˆ’ 1 âˆ’ 2 âˆ’ 3 âˆ’ 4 " src="/api/images/algebre-lineaire-intuition-math-code/Image00203.jpg"/>
+</div>
+<p>Si vous examinez attentivement les deux exemples ci-dessus, vous remarquerez qu'en inversant l'ordre des deux vecteurs, les deux matrices de produit extérieur restent identiques, à l'exception des colonnes et des lignes. En réalité, il ne s'agit pas d'une simple coïncidence ; c'est une propriété générale du produit extérieur. Il est assez simple de démontrer que c'est généralement le cas, mais vous devrez approfondir vos connaissances sur la multiplication matricielle avant d'aborder la démonstration. J'essaie de susciter votre enthousiasme pour vous motiver à poursuivre la lecture de ce livre. J'espère que cela fonctionne !</p>
+<p>Le produit extérieur, comme le produit scalaire, peut être implémenté de plusieurs manières. En voici deux. (Notez que les éléments d'un vecteur ligne MATLAB peuvent être séparés par un espace ou une virgule, mais la séparation par un point-virgule produirait un vecteur colonne, auquel cas la transposition serait inutile.)</p>
+
+<figcaption>
+<span>Bloc de code 3.5 :</span>
+<span>Python</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([2,5,4,7])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([4,1,0,2])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>op</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>extérieur</span><span>(</span>
+<span>v1</span><span>,</span>
+<span>v2</span><span>)</span>
+</div>
+
+<figcaption>
+<span>Bloc de code 3.6 :</span>
+<span>MATLAB</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>[2,5,4,7]â€™;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span><span>[4</span>
+<span>UN</span><span>1</span>
+<span>UN</span><span>0</span>
+<span>UN</span>
+<span>2]â€™;</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>op</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>v1</span><span>*</span>
+<span>v2</span>
+<span>•;</span></div>
+__________________________________________________________________
+<p>Exercices pratiques : Calculez le produit extérieur des paires de vecteurs suivantes.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[âˆ’ 1] 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00204.jpg"/>
+<img alt=" [2] 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00205.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[ ] 4 6" src="/api/images/algebre-lineaire-intuition-math-code/Image00206.jpg"/>
+<img alt="[ ] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00207.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âˆ’ 1 âŒˆ 0âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00208.jpg"/>
+<img alt="âŒŠ âŒ‹ 1 âŒˆ2âŒ‰ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00209.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âŒŠ 1âŒ‹ | 3| |âŒˆ 5|âŒ‰ 7" src="/api/images/algebre-lineaire-intuition-math-code/Image00210.jpg"/>
+<img alt="âŒŠ 0âŒ‹ | 1| |âŒˆ 1|âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00211.jpg"/>
+<sup>T</sup></dd>
+</dl>
+<p>Réponses</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[âˆ’ 2 âˆ’ 3] 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00212.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[ ] 8 12 12 18" src="/api/images/algebre-lineaire-intuition-math-code/Image00213.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âˆ’ 1 âˆ’ 2 âˆ’ 3 âŒˆ 0 0 0âŒ‰ 1 2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00214.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âŒŠ 0 1 1 0âŒ‹ | 0 3 3 0| |âŒˆ 0 5 5 0|âŒ‰ 0 7 7 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00215.jpg"/>
+</dd>
+</dl>
+__________________________________________________________________<p></p>
+<h3>3.7 Produit vectoriel élément par élément (Hadamard)</h3>
+<p>Il s'agit en fait de la méthode de multiplication de deux vecteurs que vous auriez pu deviner intuitivement avant de lire les sections précédentes.</p>
+<p>Également appelée produit de Hadamard, cette opération consiste à multiplier chaque élément correspondant des deux vecteurs. Le vecteur produit résultant a donc la même taille que les deux vecteurs multiplicateurs. Par conséquent, la multiplication de Hadamard n'est définie que pour deux vecteurs ayant le même nombre d'éléments.</p>
+<p>Il n'existe pas de notation largement acceptée pour la multiplication de Hadamard, mais un cercle avec un point est assez courant :</p><table>
+<tr>
+<td>
+<div><img alt=" [ ] c = aâŠ™ b = a1b1 a2b2 ... anbn " src="/api/images/algebre-lineaire-intuition-math-code/Image00216.jpg"/>
+</div>
+</td>
+<td>(3.37)</td>
+</tr>
+</table>
+<p></p>
+<p>Un exemple :</p><div><img alt="âŒŠ âŒ‹ âŒŠ âŒ‹ âŒŠ âŒ‹ |3| | 2| | 6| |âŒˆ6|âŒ‰ âŠ™ |âŒˆâˆ’ 2|âŒ‰ = |âŒˆ âˆ’ 12|âŒ‰ 9 4 36 0 âˆ’ 4 0 " src="/api/images/algebre-lineaire-intuition-math-code/Image00217.jpg"/>
+</div>
+<p>La multiplication vectorielle terme à terme n'a pas beaucoup d'applications en algèbre linéaire abstraite. En réalité, on peut même dire qu'il ne s'agit pas d'une opération d'algèbre linéaire à proprement parler ; c'est plutôt une manière pratique et compacte d'organiser un ensemble de multiplications scalaires classiques. Dans la pratique, c'est généralement ainsi qu'on l'utilise : on peut avoir deux ensembles de variables à multiplier individuellement ; on les stocke alors sous forme de vecteurs dans MATLAB ou Python, puis on implémente la multiplication de Hadamard.</p>
+<p>De nombreux aspects de la syntaxe de Python et de MATLAB sont presque identiques. Cependant, la multiplication matricielle diffère de manière agaçante – et source de confusion – entre les deux langages. Notez que Python utilise un astérisque (*) pour la multiplication terme à terme, tandis que MATLAB utilise un point suivi d'un astérisque (.*). C'est une distinction subtile, mais importante.</p>
+
+<figcaption>
+<span>Bloc de code 3.7 :</span>
+<span>Python</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([2,5,4,7])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([4,1,0,2])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v3</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>v1</span>
+<span>UN</span><span>*</span>
+<span>UN</span>
+<span>v2</span></div>
+
+<figcaption>
+<span>Bloc de code 3.8 :</span>
+<span>MATLAB</span></figcaption>
+<div>
+<span>
+</span>
+<span>v1</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>[2,5,4,7];</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v2</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>[4,1,0,2];</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>v3</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>v1</span>
+<span>UN</span><span>.*</span>
+<span>UN</span>
+<span>v2</span>
+<span>;</span></div>
+__________________________________________________________________
+<p>Exercices pratiques : Calculez le produit élément par élément entre les paires de vecteurs suivantes.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âŒˆ1 âŒ‰ 3 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00218.jpg"/>
+<span>âŠ™</span><img alt="âŒŠ âŒ‹ âŒˆâˆ’ 1âŒ‰ 1 âˆ’ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00219.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ 0âŒ‹ âŒˆ 0âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00220.jpg"/>
+<span>âŠ™</span><img alt="âŒŠÏ€ âŒ‹ âŒˆe5âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00221.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ 1.3âŒ‹ âŒˆ 1.4âŒ‰ 3.2" src="/api/images/algebre-lineaire-intuition-math-code/Image00222.jpg"/>
+<span>âŠ™</span><img alt="[ ] 3 5" src="/api/images/algebre-lineaire-intuition-math-code/Image00223.jpg"/>
+</dd>
+</dl>
+<p>Réponses</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âŒˆ âˆ’ 1âŒ‰ 3 âˆ’ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00224.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ 0âŒ‹ âŒˆ 0âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00225.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd>indéfini!</dd></dl>
+___________________________________________________________________________________<p></p>
+<h3>3.8 Produit croisé</h3>
+<p>Le produit vectoriel est défini uniquement pour deux vecteurs à 3 éléments, et le résultat est un autre vecteur à 3 éléments. Il est généralement indiqué par le symbole de multiplication (Ã— ).</p>
+<p>La formule de calcul du produit vectoriel semble un peu bizarre :</p><table>
+<tr>
+<td>
+<div><img alt=" âŒŠ âŒ‹ âŒˆa2b3 âˆ’ a3b2âŒ‰ a Ã—b = a3b1 âˆ’ a1b3 a1b2 âˆ’ a2b1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00226.jpg"/>
+</div>
+</td>
+<td>(3.38)</td>
+</tr>
+</table>
+<p></p>
+<p>L'amplitude du produit croisé a une formule basée sur la géométrie, qu'il est intéressant de comparer à la formule géométrique du produit scalaire (équation 3.15).</p><table>
+<tr>
+<td>
+<div><img alt="âˆ¥aÃ—b âˆ¥ = âˆ¥a âˆ¥âˆ¥b âˆ¥sin(ðœƒab) " src="/api/images/algebre-lineaire-intuition-math-code/Image00227.jpg"/>
+</div>
+</td>
+<td>(3.39)</td>
+</tr>
+</table>
+<p></p>
+<p>Le produit vectoriel est fréquemment utilisé en géométrie, par exemple pour créer un vecteur c orthogonal au plan engendré par les vecteurs a et b. Il est également utilisé en calcul vectoriel et multivarié pour calculer des intégrales de surface. Cependant, le produit vectoriel est peu utilisé en analyse de données, en statistique, en apprentissage automatique ou en traitement du signal. Je n'aborderai plus le produit vectoriel dans cet ouvrage ; il est mentionné ici par souci d'exhaustivité.</p>
+<p>Exercices pratiques : Calculez le produit vectoriel entre les paires de vecteurs suivantes.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âŒŠ 5âŒ‹ âŒˆ 3âŒ‰ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00228.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âˆ’ 2âŒ‹ âŒˆ 1âŒ‰ âˆ’ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00229.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 âŒˆ 1âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00230.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ 2 âŒˆ 2âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00231.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âŒˆ1 âŒ‰ 0 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00232.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âŒˆ0 âŒ‰ 1 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00233.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="[1302] 1403" src="/api/images/algebre-lineaire-intuition-math-code/Image00234.jpg"/>
+<span>,</span>
+<img alt="[3] 5" src="/api/images/algebre-lineaire-intuition-math-code/Image00235.jpg"/>
+</dd>
+</dl>
+<p>Réponses</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âˆ’ 7 âŒˆ âˆ’ 3âŒ‰ 11" src="/api/images/algebre-lineaire-intuition-math-code/Image00236.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ 0âŒ‹ âŒˆ 0âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00237.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ 0âŒ‹ âŒˆ 0âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00238.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd>indéfini.</dd></dl>
+__________________________________________________________________<p></p>
+<h3>3.9 Vecteurs unitaires</h3>
+<p>Il est souvent utile de disposer d'un vecteur de longueur unitaire : ∇v∇ = 1 (figure 3.5). Les vecteurs unitaires sont pratiques dans de nombreuses applications d'algèbre linéaire, notamment sur ordinateur (par exemple, pour éviter les imprécisions numériques liées aux vecteurs de très faible magnitude). Les vecteurs unitaires permettent également de créer un type particulier de matrice appelée matrice orthogonale.</p><figure>
+<p><img alt="PIC" src="/api/images/algebre-lineaire-intuition-math-code/Image00239.gif"/>
+</p>
+<figcaption>
+<span>Figure 3.5 :</span>
+<span>Un vecteur unitaire.</span></figcaption>
+</figure>
+<p>L'objectif de cette section est donc d'établir une formule permettant de calculer un vecteur unitaire de même direction qu'un autre vecteur v, qui n'est pas nécessairement un vecteur unitaire. Pour ce faire, il faut trouver un scalaire μ satisfaisant nos critères : <sup>6</sup></p><section>
+<aside>
+<p><sup>6</sup> s.t. signifie « tel que » ou « sous réserve de »</p></aside>
+</section>
+<table>
+<tr>
+<td>
+<div><img alt="Î¼v s.t.âˆ¥Î¼vâˆ¥ = 1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00240.jpg"/>
+</div>
+</td>
+<td>(3.40)</td>
+</tr>
+</table>
+<p>Comment choisir μ ? Commençons par réfléchir à la manière de créer un « nombre à norme unitaire » (c’est-à-dire, trouver μ tel que μ multiplié par un nombre ait une valeur absolue de 1). Prenons l’exemple du nombre 3.</p><table>
+<tr>
+<td>
+|
+<span>Î¼</span>3
+|
+</td>
+<td>
+= 1
+</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>
+<span>Î¼</span></td>
+<td>
+= 1
+<span>un•</span>3
+</td>
+<td></td>
+<td></td>
+</tr>
+</table>
+<p>La solution est simple : divisez les deux côtés par la magnitude (c'est-à-dire la valeur absolue) du nombre (la raison de la valeur absolue ici est que nous voulons Î¼ = 1 → 3 même si nous commençons par -3 au lieu de +3).</p>
+<p>Étendons maintenant ce concept aux vecteurs : définissons μ comme l’inverse de la norme du vecteur. En notation, un vecteur unitaire est généralement surmonté d’un chapeau pour indiquer qu’il a une norme de 1 (v → v).</p>
+<p>Titre de l'encadré d'équation : Création d'un vecteur de longueur unitaire</p><table>
+<tr>
+<td>
+
+<span>v</span>
+=
+<img alt="-1-- âˆ¥v âˆ¥" src="/api/images/algebre-lineaire-intuition-math-code/Image00241.jpg"/>
+<span>v</span>=
+<img alt="----1---- âˆ˜ âˆ‘n--v2- i=1 i" src="/api/images/algebre-lineaire-intuition-math-code/Image00242.jpg"/>
+<span>v</span></td>
+<td></td>
+<td>
+ (3.41)</td>
+</tr>
+</table>
+<p> </p>
+________________________________________________________________________________________________________
+<p>La norme du vecteur, ∇v∇, est un scalaire, ce qui signifie (1) que la division est autorisée (la division par un vecteur entier n'est pas définie) et (2) surtout, que la direction du vecteur ne change pas. Voici un exemple simple :</p><div><img alt=" [0] 1 [0] [0] v = 2 , Ë†v = âˆš--2---2 2 = 1 0 + 2 " src="/api/images/algebre-lineaire-intuition-math-code/Image00243.jpg"/>
+</div>
+This example also shows why the divisor is the magnitude (the square root of sum of squared vector elements), and not the squared magnitude 
+ <span>v</span>
+<sup>T</sup>
+ . It is also clear that the unit vector <span>v</span>
+<span>v</span>
+ points in the same direction as 
+ .<span>v</span>
+<p>Il convient de rappeler explicitement ce que vous avez peut-être déjà déduit : le vecteur unitaire n’est défini que pour les vecteurs non nuls. Cela est logique tant algébriquement (l’équation 3.41 impliquerait une division par zéro) que géométriquement (un vecteur sans longueur n’a pas de direction ; par conséquent, l’association d’un autre vecteur de même direction n’a pas de sens).</p>
+<p>En posant Î¼ = 1 ← ↥ v ↥, on obtient une preuve rapide que le vecteur unitaire a bien une longueur unitaire :</p><table>
+<tr>
+<td><img alt=" -1-- âˆ¥Î¼vâˆ¥ = âˆ¥vâˆ¥ âˆ¥v âˆ¥ = 1 " src="/api/images/algebre-lineaire-intuition-math-code/Image00244.jpg"/>
+
+</td>
+<td><br/>
+(3.42)<br/>
+</td>
+</tr>
+</table>
+<p></p>
+<p>Heureusement, Python et MATLAB possèdent tous deux des fonctions intégrées pour calculer la norme d'un vecteur.</p>
+
+<figcaption>
+<span>Bloc de code 3.9 :</span>
+<span>Python</span></figcaption>
+<div>
+<span>
+</span>
+<span>v</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>tableau</span><span>([2,5,4,7])</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>vMag</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>np</span><span>.</span>
+<span>linalg</span><span>.</span>
+<span>norme</span><span>(</span>
+<span>v</span><span>)</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>unité v</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>v</span>
+<span>UN</span><span>/</span>
+<span>UN</span>
+<span>vMag</span></div>
+
+<figcaption>
+<span>Bloc de code 3.10 :</span>
+<span>MATLAB</span></figcaption>
+<div>
+<span>
+</span>
+<span>v</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>[2,5,4,7];</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>vMag</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>norme</span><span>(</span>
+<span>v</span>
+<span>);</span>
+<span>UN</span><br/>
+<span>
+</span>
+<span>unité v</span>
+<span>UN</span><span>=</span>
+<span>UN</span>
+<span>v</span>
+<span>UN</span><span>/</span>
+<span>UN</span>
+<span>vMag</span>
+<span>;</span></div>
+__________________________________________________________________
+<p>Exercices pratiques : Calculez un vecteur unitaire dans la même direction que les vecteurs suivants : <br/>. Vérifiez ensuite que la magnitude du vecteur résultant est égale à 1.</p><p></p>
+<dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[ ] 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00245.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[ ] 3 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00246.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="[ 6] âˆ’ 8" src="/api/images/algebre-lineaire-intuition-math-code/Image00247.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âŒŠ .1âŒ‹ | .2| |âŒˆ .4|âŒ‰ .2" src="/api/images/algebre-lineaire-intuition-math-code/Image00248.jpg"/>
+</dd>
+</dl>
+<p>Réponses</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âˆš1- 10" src="/api/images/algebre-lineaire-intuition-math-code/Image00249.jpg"/>
+<img alt="[ ] 1 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00250.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[ ] 3âˆ•5 4âˆ•5" src="/api/images/algebre-lineaire-intuition-math-code/Image00251.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="[ ] 3âˆ•5 âˆ’ 4âˆ•5" src="/api/images/algebre-lineaire-intuition-math-code/Image00252.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âˆš1.25" src="/api/images/algebre-lineaire-intuition-math-code/Image00253.jpg"/>
+<img alt="âŒŠ.1âŒ‹ |.2| |âŒˆ.4|âŒ‰ .2" src="/api/images/algebre-lineaire-intuition-math-code/Image00254.jpg"/>
+=
+<img alt="âŒŠ.2âŒ‹ |.4| |âŒˆ.8|âŒ‰ .4" src="/api/images/algebre-lineaire-intuition-math-code/Image00255.jpg"/>
+</dd>
+</dl>
+__________________________________________________________________<p></p>
+<h3>3.10 Exercices</h3>
+
+<p>
+</p>
+<dl>
+<dt>1.</dt><dd>
+<p>Calculez le produit scalaire entre les paires de vecteurs suivantes.</p></dd>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[0] a" src="/api/images/algebre-lineaire-intuition-math-code/Image00256.jpg"/>
+<span>,</span>
+<img alt="[b] 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00257.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="[a] b" src="/api/images/algebre-lineaire-intuition-math-code/Image00258.jpg"/>
+<span>,</span>
+<img alt="[c] d" src="/api/images/algebre-lineaire-intuition-math-code/Image00259.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="[a] c" src="/api/images/algebre-lineaire-intuition-math-code/Image00260.jpg"/>
+<span>,</span>
+<img alt="[b] d" src="/api/images/algebre-lineaire-intuition-math-code/Image00261.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="[ ] 1 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00262.jpg"/>
+<span>,</span>
+<img alt="[ ] 3 âˆ’ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00263.jpg"/>
+</dd>
+<dt>
+<span>e)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 âŒˆ 4âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00264.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ 3 âŒˆ âˆ’ 3âŒ‰ 9" src="/api/images/algebre-lineaire-intuition-math-code/Image00265.jpg"/>
+</dd>
+<dt>
+<span>f)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 10 âŒˆ 14âŒ‰ âˆ’ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00266.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âˆ’ 1 âŒˆ 1âŒ‰ âˆ’ 6" src="/api/images/algebre-lineaire-intuition-math-code/Image00267.jpg"/>
+</dd>
+<dt>
+<span>g)</span></dt>
+<dd><img alt="[ ] 1 a" src="/api/images/algebre-lineaire-intuition-math-code/Image00268.jpg"/>
+<span>,</span>
+<img alt="[ ] b 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00269.jpg"/>
+</dd>
+<dt>
+<span>h)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 2i âŒˆ 4âˆ’ iâŒ‰ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00270.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ 3 âŒˆ 3âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00271.jpg"/>
+</dd>
+<dt>
+<span>je)</span></dt>
+<dd><img alt="[ ] 1 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00272.jpg"/>
+<span>,</span>
+<img alt="[ ] 2 âˆ’ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00273.jpg"/>
+</dd>
+<dt>
+<span>j)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 || âˆ’ 2|| || âˆ’ 3|| || 4|| âŒˆ 5âŒ‰ âˆ’ 6" src="/api/images/algebre-lineaire-intuition-math-code/Image00274.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âˆ’ 4 || 3|| || 4|| ||âˆ’ 5|| âŒˆ 6âŒ‰ âˆ’ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00275.jpg"/>
+</dd>
+<dt>
+<span>k)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 2 || âˆ’ 5|| || 0|| || 0|| âŒˆ 2âŒ‰ âˆ’ 8" src="/api/images/algebre-lineaire-intuition-math-code/Image00276.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âˆ’ 1 || 5|| || 0|| ||âˆ’ 1|| âŒˆ 0âŒ‰ âˆ’ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00277.jpg"/>
+</dd>
+<dt>
+<span>l)</span></dt>
+<dd><img alt="[ 2.47] âˆ’ 2.47" src="/api/images/algebre-lineaire-intuition-math-code/Image00278.jpg"/>
+<span>,</span>
+<img alt="[Ï€3] Ï€3" src="/api/images/algebre-lineaire-intuition-math-code/Image00279.jpg"/>
+</dd>
+<dt>
+<span>m)</span></dt>
+<dd><img alt="âŒŠ 2âŒ‹ | 3| |âŒˆ âˆ’ 3|âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00280.jpg"/>
+<span>,</span>
+<img alt="âŒŠ 0âŒ‹ |12 | |âŒˆâˆ’ 8|âŒ‰ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00281.jpg"/>
+</dd>
+<dt>
+<span>n)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 2 âŒˆ âˆ’ 1âŒ‰ âˆ’ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00282.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âˆ’ 2 âŒˆ 1âŒ‰ âˆ’ 52" src="/api/images/algebre-lineaire-intuition-math-code/Image00283.jpg"/>
+</dd>
+<dt>
+<span>o)</span></dt>
+<dd><img alt="[ ] 0 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00284.jpg"/>
+<span>,</span>
+<img alt="[ ] a b" src="/api/images/algebre-lineaire-intuition-math-code/Image00285.jpg"/>
+</dd>
+</dl>
+
+ 2.Â 
+<p>Supposons que ∂x∂ = ∂y∂ = 1. Déterminez si chacune des équations suivantes est nécessairement vraie, nécessairement fausse ou pourrait être vraie en fonction des éléments de x et y.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd>
+(
+<span>x</span>
+<span>un'</span>
+<span>y</span>)
+<sup>T</sup>(
+<span>x</span>
+<span>un'</span>
+<span>y</span>) = 2(1
+<span>un'</span>
+<span>x</span>
+<sup>T</sup>
+<span>y</span>)
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd>
+<span>↥</span>(
+<span>x</span>
+<span>un'</span><img alt="1 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00286.jpg"/>
+<span>y</span>)
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+=
+<img alt="5 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00287.jpg"/>
+<span>un'</span>
+<span>x</span>
+<sup>T</sup>
+<span>y</span></dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt=" T xxTyx" src="/api/images/algebre-lineaire-intuition-math-code/Image00288.jpg"/>
+<span>un'</span><img alt=" T xyTyyyTy" src="/api/images/algebre-lineaire-intuition-math-code/Image00289.jpg"/>
+= 0
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd>
+<span>↥</span>
+<span>y</span>+
+<img alt="2 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00290.jpg"/>
+<span>x</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+=
+<img alt="4 9" src="/api/images/algebre-lineaire-intuition-math-code/Image00291.jpg"/>
+(1 + 4
+<span>x</span>
+<sup>T</sup>
+<span>y</span>)
+</dd>
+<dt>
+<span>e)</span></dt>
+<dd>
+<span>x</span>
+<sup>T</sup>
+<span>x</span>+
+<span>x</span>
+<sup>T</sup>
+<span>x</span>
+<span>un'</span>2
+<span>y</span>
+<sup>T</sup>
+<span>y</span>=
+<span>x</span>
+<sup>T</sup>
+<span>y</span></dd>
+<dt>
+<span>f)</span></dt>
+<dd><img alt=" 1T 1T -2x-xT-2y1-y y (4y)" src="/api/images/algebre-lineaire-intuition-math-code/Image00292.jpg"/>
++
+<img alt="âˆ¥xâˆ¥xâˆ¥âˆ¥2âˆ¥2yâˆ¥3" src="/api/images/algebre-lineaire-intuition-math-code/Image00293.jpg"/>
+<span>un'</span><br/>
+<p><img alt="y^Tyy^Ty T---- xx" src="/api/images/algebre-lineaire-intuition-math-code/Image00294.jpg"/>
+<span>=1</span>
+</p>
+<p>
+</p>
+</dd>
+<dt>3.</dt><dd>
+<p>Calculez l'angle ðœƒ entre les paires de vecteurs suivantes. Essayez de vous en sortir sans calculatrice !</p></dd>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 âŒˆ 2âŒ‰ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00295.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âˆ’ 2 âŒˆ 1âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00296.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âŒˆ10 âŒ‰ 12 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00297.jpg"/>
+<span>,</span>
+<img alt="âŒŠ âŒ‹ âŒˆ2.5âŒ‰ 3 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00298.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âˆ’ 1âŒ‹ âŒˆ âˆ’ 2âŒ‰ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00299.jpg"/>
+<span>,</span>
+<img alt="âŒŠ 3âŒ‹ âŒˆ 6âŒ‰ âˆ’ 9" src="/api/images/algebre-lineaire-intuition-math-code/Image00300.jpg"/>
+</dd>
+</dl>
+
+ 4.Â 
+<p>Calculez le produit extérieur entre les paires de vecteurs suivantes. Résolvez les problèmes a-c élément par élément (l'élément i,j <sup> <span>th</span> </sup> de la matrice produit est le produit de l'élément i <sup> <span>th</span> </sup> du vecteur de gauche et de l'élément j <sup> <span>th</span> </sup> du vecteur de droite) ; les problèmes d-f ligne par ligne (chaque ligne de la matrice produit est le vecteur de droite multiplié par chaque élément du vecteur de gauche) ; et les problèmes g-i colonne par colonne (chaque colonne de la matrice produit est le vecteur de gauche multiplié par chaque élément du vecteur de droite).</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[1] 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00301.jpg"/>
+<img alt="[1] 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00302.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ âˆ’ 1 âŒˆ 3âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00303.jpg"/>
+<img alt="âŒŠ âŒ‹ 0 âŒˆ1âŒ‰ 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00304.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ 1âŒ‹ âŒˆ 0âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00305.jpg"/>
+<img alt="âŒŠ0âŒ‹ âŒˆ1âŒ‰ 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00306.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 || 2|| âŒˆ 3âŒ‰ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00307.jpg"/>
+<img alt="âŒŠ âŒ‹ 5 ||6|| âŒˆ7âŒ‰ 8" src="/api/images/algebre-lineaire-intuition-math-code/Image00308.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>e)</span></dt>
+<dd><img alt="âŒŠ 1âŒ‹ | 2| |âŒˆ 3|âŒ‰ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00309.jpg"/>
+<img alt="âŒŠ10âŒ‹ |20| |âŒˆ30|âŒ‰ 40" src="/api/images/algebre-lineaire-intuition-math-code/Image00310.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>f)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 1 || 1|| âŒˆ 2âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00311.jpg"/>
+<img alt="âŒŠ âŒ‹ a ||b|| âŒˆcâŒ‰ d" src="/api/images/algebre-lineaire-intuition-math-code/Image00312.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>g)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 4 || 2|| âŒˆ 3âŒ‰ 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00313.jpg"/>
+<img alt="âŒŠ6âŒ‹ âŒˆ7âŒ‰ 5" src="/api/images/algebre-lineaire-intuition-math-code/Image00314.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>h)</span></dt>
+<dd><img alt="[ 3] 40" src="/api/images/algebre-lineaire-intuition-math-code/Image00315.jpg"/>
+<img alt="âŒŠ10âŒ‹ | 2| |âŒˆ30|âŒ‰ 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00316.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>je)</span></dt>
+<dd><img alt="âŒŠ aâŒ‹ | b| |âŒˆ c|âŒ‰ d" src="/api/images/algebre-lineaire-intuition-math-code/Image00317.jpg"/>
+<sup>T</sup><img alt="âŒŠ1âŒ‹ |1| |âŒˆ2|âŒ‰ 2" src="/api/images/algebre-lineaire-intuition-math-code/Image00318.jpg"/>
+</dd>
+</dl>
+
+ 5.Â 
+<p>Déterminez si les vecteurs suivants sont des vecteurs unitaires.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="âˆš1- 3" src="/api/images/algebre-lineaire-intuition-math-code/Image00319.jpg"/>
+<img alt="âŒŠ âŒ‹ âŒˆ1âŒ‰ 1 1" src="/api/images/algebre-lineaire-intuition-math-code/Image00320.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ .2âŒ‹ | .64| |âŒˆ .1|âŒ‰ .4" src="/api/images/algebre-lineaire-intuition-math-code/Image00321.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 3âˆ•5 || 0 || âŒˆ 0 âŒ‰ .8" src="/api/images/algebre-lineaire-intuition-math-code/Image00322.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âˆš1-- 90" src="/api/images/algebre-lineaire-intuition-math-code/Image00323.jpg"/>
+<img alt="âŒŠ âŒ‹ 1 ||3|| ||5|| ||2|| âŒˆ4âŒ‰ 6" src="/api/images/algebre-lineaire-intuition-math-code/Image00324.jpg"/>
+</dd>
+</dl>
+
+ 6.Â 
+<p>Quelle est la magnitude du vecteur Î¼ v pour le Î¼ suivant ?</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd>
+<span>Î¼</span>= 0
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd>
+<span>Î¼</span>=
+<span>↥</span>
+<span>v</span>
+<span>↥</span></dd>
+<dt>
+<span>c)</span></dt>
+<dd>
+<span>Î¼</span>= 1
+<span>un•</span>
+<span>↥</span>
+<span>v</span>
+<span>↥</span></dd>
+<dt>
+<span>d)</span></dt>
+<dd>
+<span>Î¼</span>= 1
+<span>un•</span>
+<span>↥</span>
+<span>v</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+</dd>
+</dl>
+<p></p>
+<h3>3.11 Réponses</h3>
+
+<p>
+</p>
+<dl>
+<dt>1.</dt><dd><p></p>
+</dd>
+<dt>
+<span>un)</span></dt>
+<dd>
+0
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd>
+<span>ac</span>+
+<span>bd</span></dd>
+<dt>
+<span>c)</span></dt>
+<dd>
+<span>ab</span>+
+<span>CD</span></dd>
+<dt>
+<span>d)</span></dt>
+<dd>
+<span>un'</span>9
+</dd>
+<dt>
+<span>e)</span></dt>
+<dd>
+<span>un'</span>9
+</dd>
+<dt>
+<span>f)</span></dt>
+<dd>
+22
+</dd>
+<dt>
+<span>g)</span></dt>
+<dd>
+<span>un</span>+
+<span>b</span></dd>
+<dt>
+<span>h)</span></dt>
+<dd>
+15 + 3
+<span>je</span></dd>
+<dt>
+<span>je)</span></dt>
+<dd>
+0
+</dd>
+<dt>
+<span>j)</span></dt>
+<dd>
+0
+</dd>
+<dt>
+<span>k)</span></dt>
+<dd>
+5
+</dd>
+<dt>
+<span>l)</span></dt>
+<dd>
+0
+</dd>
+<dt>
+<span>m)</span></dt>
+<dd>
+68
+</dd>
+<dt>
+<span>n)</span></dt>
+<dd>
+0
+</dd>
+<dt>
+<span>o)</span></dt>
+<dd>
+0
+</dd>
+</dl>
+
+ 2.Â <p></p>
+<dl>
+<dt>
+<span>un)</span></dt>
+<dd>Vrai</dd><dt>
+<span>b)</span></dt>
+<dd>Vrai</dd><dt>
+<span>c)</span></dt>
+<dd>Cela dépend</dd><dt>
+<span>d)</span></dt>
+<dd>FAUX</dd><dt>
+<span>e)</span></dt>
+<dd>Cela dépend</dd><dt>
+<span>f)</span></dt>
+<dd>Vrai</dd></dl>
+
+ 3.Â 
+<p>Vous pouvez résoudre ces problèmes en examinant les éléments des vecteurs, sans appliquer la formule du produit scalaire.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd>
+<span>ðœƒ</span>=
+<span>Ï€âˆ•</span>2 (90
+<sup>
+<span>un</span></sup>
+)
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd>
+<span>ðœƒ</span>= 0
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd>
+<span>ðœƒ</span>=
+<span>Ï€</span>(180
+<sup>
+<span>un</span></sup>
+)
+</dd>
+</dl>
+
+ 4.Â 
+<p>Bien sûr, les réponses sont les mêmes quel que soit le point de vue adopté ; l’objectif est de se familiariser avec différentes façons d’envisager le produit final.</p><dl>
+<dt>
+<span>un)</span></dt>
+<dd><img alt="[1 2] 2 4" src="/api/images/algebre-lineaire-intuition-math-code/Image00325.jpg"/>
+</dd>
+<dt>
+<span>b)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 0 âˆ’ 1 âˆ’ 3 âŒˆ 0 3 9âŒ‰ 0 0 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00326.jpg"/>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ 0 1 0 âŒˆ 0 0 0âŒ‰ 0 0 0" src="/api/images/algebre-lineaire-intuition-math-code/Image00327.jpg"/>
+</dd>
+<dt>
+<span>d)</span></dt>
+<dd><img alt="âŒŠ 5 6 7 8âŒ‹ | 10 12 14 16| |âŒˆ 15 18 21 24|âŒ‰ 20 24 28 32" src="/api/images/algebre-lineaire-intuition-math-code/Image00328.jpg"/>
+</dd>
+<dt>
+<span>e)</span></dt>
+<dd><img alt="âŒŠ 10 20 30 40âŒ‹ || 20 40 60 80|| âŒˆ 30 60 90 120âŒ‰ 40 80 120 160" src="/api/images/algebre-lineaire-intuition-math-code/Image00329.jpg"/>
+</dd>
+<dt>
+<span>f)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ a b c d || a b c d|| âŒˆ 2a 2b 2c 2dâŒ‰ 2a 2b 2c 2d" src="/api/images/algebre-lineaire-intuition-math-code/Image00330.jpg"/>
+</dd>
+<dt>
+<span>g)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ | 24 28 20| |âŒˆ 12 14 10|âŒ‰ 18 21 15 6 7 5" src="/api/images/algebre-lineaire-intuition-math-code/Image00331.jpg"/>
+</dd>
+<dt>
+<span>h)</span></dt>
+<dd><img alt="âŒŠ 30 400âŒ‹ | 6 80 | |âŒˆ 90 1200|âŒ‰ 12 160" src="/api/images/algebre-lineaire-intuition-math-code/Image00332.jpg"/>
+<sup>T</sup></dd>
+<dt>
+<span>je)</span></dt>
+<dd><img alt="âŒŠ âŒ‹ a a 2a 2a || b b 2b 2b|| âŒˆ c c 2c 2câŒ‰ d d 2d 2d" src="/api/images/algebre-lineaire-intuition-math-code/Image00333.jpg"/>
+</dd>
+</dl>
+
+ 5.Â <p></p>
+<dl>
+<dt>
+<span>un)</span></dt>
+<dd>Oui</dd><dt>
+<span>b)</span></dt>
+<dd>Non</dd><dt>
+<span>c)</span></dt>
+<dd>Oui</dd><dt>
+<span>d)</span></dt>
+<dd>Non</dd></dl>
+
+ 6.Â <p></p>
+<dl>
+<dt>
+<span>un)</span></dt>
+<dd>0</dd>
+<dt>
+<span>b)</span></dt>
+<dd>
+<span>↥</span>
+<span>v</span>
+<span>↥</span><sup>
+<span>2</span>
+</sup>
+</dd>
+<dt>
+<span>c)</span></dt>
+<dd>1</dd>
+<dt>
+<span>d)</span></dt>
+<dd>
+1
+<span>un•</span>
+<span>↥</span>
+<span>v</span>
+<span>↥</span></dd>
+</dl>
+<p></p>
+<h3>3.12 Défis de programmation</h3>
+
+<p>
+</p>
+<dl>
+<dt>1.</dt><dd>
+<p>Créez une combinaison linéaire pondérée de trois vecteurs. Vous apprendrez dans les chapitres suivants que les combinaisons linéaires sont représentées plus efficacement par une multiplication matrice-vecteur, mais simplifions pour l'instant. Créez trois vecteurs à 5 dimensions et un quatrième vecteur contenant les poids de chaque vecteur. Calculez ensuite la somme pondérée de ces vecteurs. Modifiez ensuite le code pour calculer le mélange pondéré de quatre vecteurs à 5 dimensions. Quelle est la relation entre la dimensionnalité des vecteurs à sommer, le nombre de vecteurs à sommer et la dimensionnalité du vecteur des coefficients ?</p></dd>
+<dt>2.</dt><dd>
+<p>Élaborez une méthode permettant d'utiliser le produit scalaire pour calculer la moyenne d'un ensemble de nombres contenus dans un vecteur. (Indication : considérez le vecteur composé uniquement de 1, parfois noté 1.)</p></dd>
+<dt>3.</dt><dd>
+<p>Que se passe-t-il si certains nombres sont plus importants que d'autres ? Modifiez votre réponse à la question précédente afin de concevoir une méthode permettant d'utiliser le produit scalaire pour calculer une moyenne pondérée d'un ensemble de nombres.</p></dd>
+</dl>
+<p></p>

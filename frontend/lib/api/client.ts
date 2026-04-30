@@ -18,9 +18,17 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+const TOKEN_KEY = 'brainer_token';
+
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+      return Promise.reject(error);
+    }
     console.error('API Error:', error.response?.data || error.message);
     return Promise.reject(error);
   }

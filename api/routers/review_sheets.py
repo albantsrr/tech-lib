@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_current_user, get_db
-from ..models import Course, Part, ReviewSheet, User
+from ..models import Book, Part, ReviewSheet, User
 from ..schemas import ReviewSheetCreate, ReviewSheetResponse, ReviewSheetUpdate
 
 router = APIRouter()
@@ -32,12 +32,12 @@ def _get_review_sheet(db: Session, part_id: int) -> ReviewSheet:
 # ---------------------------------------------------------------------------
 
 
-@router.get("/courses/{slug}/review-sheets", response_model=list[ReviewSheetResponse])
-def list_review_sheets_for_course(slug: str, db: Session = Depends(get_db)):
-    course = db.query(Course).filter(Course.slug == slug).first()
-    if not course:
-        raise HTTPException(status_code=404, detail=f"Course '{slug}' not found")
-    parts = db.query(Part).filter(Part.course_id == course.id).all()
+@router.get("/books/{slug}/review-sheets", response_model=list[ReviewSheetResponse])
+def list_review_sheets_for_book(slug: str, db: Session = Depends(get_db)):
+    book = db.query(Book).filter(Book.slug == slug).first()
+    if not book:
+        raise HTTPException(status_code=404, detail=f"Book '{slug}' not found")
+    parts = db.query(Part).filter(Part.book_id == book.id).all()
     part_ids = [p.id for p in parts]
     return db.query(ReviewSheet).filter(ReviewSheet.part_id.in_(part_ids)).all()
 

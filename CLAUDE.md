@@ -6,16 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Brainer
 
-A private course site that extracts structured courses from books (PDF/EPUB) and serves them via a REST API.
+A private book reader that translates technical books (EPUB) from English to French and serves them via a REST API. The goal is faithful translation — the book's structure and content are reproduced exactly, not summarized or pedagogically restructured.
 
 ## Architecture Overview
 
 **Three-component system:**
-1. **Extraction scripts** (Python) — Parse EPUB books into structured course data
+1. **Translation scripts** (Python) — Parse EPUB books, extract content, translate to French
 2. **Backend API** (FastAPI + SQLAlchemy) — REST API with SQLite/PostgreSQL
 3. **Frontend** (Next.js 16 + TypeScript) — App Router SSR app with TanStack Query + shadcn/ui
 
-**Data flow:** Books → extraction scripts → DB ← REST API ← Frontend
+**Data flow:** Books → translation scripts → DB ← REST API ← Frontend
 
 **Stack:** Python + FastAPI + SQLAlchemy | Next.js 16 + TypeScript + TanStack Query + Tailwind v4
 
@@ -71,20 +71,17 @@ docker-compose up -d                             # Local dev with Docker
 - WSL: Use `--host 0.0.0.0` for backend to be accessible from Windows browsers
 - Local dev uses SQLite (`brainer.db`), Docker uses PostgreSQL
 - API docs: http://localhost:8000/docs (Swagger UI)
-- Database auto-created on startup (tables + migrations are idempotent in `api/main.py`)
+- Database auto-created on startup
 
 ## Skills
 
 **Use skills for implementation details.** Skills contain specialized context and workflows:
 
 - **`/reformat-epub`** — Analyze and normalize EPUB books into Brainer-compatible structure
-- **`/import-course`** — Import EPUB book structure into database
-- **`/generate-synopses`** — Pre-generate structured synopses for all chapters (run before `/prepare-chapter`)
-- **`/prepare-chapter <num>`** — Analyse a chapter source and save a pedagogical plan to `temp/`
-- **`/generate-chapter <num>`** — Generate HTML content from the saved plan (run in a fresh conversation after `/prepare-chapter`)
-- **`/create-exercise`** — Create targeted exercises for chapters
-- **`/create-review-sheets`** — Generate review sheets from chapter synopses
-- **`/update-chapters`** — Apply targeted modifications to existing chapter content
+- **`/import-book`** — Import EPUB book structure into database (faithful mirror of book structure)
+- **`/generate-chapter <slug> <num>`** — Translate a chapter faithfully from XHTML source to French HTML
+- **`/create-exercise`** — Create targeted exercises for chapters (optional)
+- **`/create-review-sheets`** — Generate review sheets per book part (optional)
 - **`/api-endpoint`** — Create/modify FastAPI endpoints (use for backend work)
 - **`/frontend-component`** — Create/modify UI components (use for frontend work)
 - **`/frontend-design`** — Build distinctive, production-grade UI pages/components
@@ -95,21 +92,21 @@ docker-compose up -d                             # Local dev with Docker
 **Workflow for adding a book:**
 1. Place EPUB in `books/` and extract it
 2. **`/reformat-epub`** — normalize EPUB structure if needed (malformed EPUBs, split files, etc.)
-3. **`/import-course`** — creates course/parts/chapters structure in database
-4. **`/generate-synopses`** — pre-generate synopses for all chapters (recommended, reduces token cost)
-5. For each chapter — **in two separate conversations** to keep context lean:
-   - **`/prepare-chapter N`** → analyse + save plan to `temp/` → reset conversation
-   - **`/generate-chapter N`** → read plan + generate HTML content + update API
+3. **`/import-book`** — creates book/parts/chapters structure in database (faithful mirror)
+4. For each chapter → **`/generate-chapter <slug> <num>`** — translates directly from XHTML, handles images
+5. **`/create-exercise`** — add exercises per chapter (optional)
 6. **`/create-review-sheets`** — generate review sheets per part (optional)
+
+> **Note:** The frontend still uses `/courses/` routes and `/api/courses/` — migration to `/books/` is planned as a separate workstream.
 
 ## Database Schema
 
-**Content tables:** Course → Part → Chapter → Exercise → ReviewSheet
+**Content tables:** Book → Part → Chapter → Exercise → ReviewSheet
 **Auth/progress tables:** User, UserChapterProgress, UserExerciseSubmission
 
-- **Course**: slug (unique), title, description, image, difficulty (debutant|intermediaire|avance)
-- **Part**: course_id, order, title, description
-- **Chapter**: course_id, part_id, order, slug, title, content (HTML), synopsis, image
+- **Book**: slug (unique), title, description, image, difficulty (debutant|intermediaire|avance)
+- **Part**: book_id, order, title, description
+- **Chapter**: book_id, part_id, order, slug, title, content (HTML), image
 - **Exercise**: chapter_id, order, title, type (multiple_choice|code|true_false|calculation), content (JSON), auto_generated
 - **ReviewSheet**: part_id (unique), content
 - **User**: email (unique), username (unique), hashed_password, is_active
@@ -118,18 +115,20 @@ docker-compose up -d                             # Local dev with Docker
 
 **API prefix:** All endpoints at `/api/*` — see `api/routers/` for implementation.
 
+**Books API:** `/api/books/`, `/api/books/{slug}/parts`, `/api/books/{slug}/chapters`
+
 **Auth:** JWT tokens (24h expiry) via `api/dependencies.py:get_current_user`. Login: `POST /api/auth/login`. Protected routes use `Depends(get_current_user)`.
 
 **For API changes:** Use `/api-endpoint` skill (handles routing, validation, DB operations).
 
 ## Frontend Architecture
 
-**App Router** (Next.js 16) with routes:
-- `/` — course list
-- `/courses/[slug]` — course detail with parts/chapters
+**App Router** (Next.js 16) with routes (⚠️ still using `/courses/` — pending migration):
+- `/` — book list
+- `/courses/[slug]` — book detail with parts/chapters
 - `/courses/[slug]/chapters/[chapterSlug]` — chapter reader
 - `/courses/[slug]/parts/[partId]/review` — review sheets
-- `/admin/courses` — course management (CRUD dialogs)
+- `/admin/courses` — book management (CRUD dialogs)
 - `/login`, `/register` — auth pages
 
 **API layer:**
@@ -143,14 +142,16 @@ docker-compose up -d                             # Local dev with Docker
 - `components/chapters/` — chapter reader, sidebar, navigation, content renderers
 - `components/chapters/content/` — HTML-to-React renderers (code-block, figure, table, mermaid-diagram, math-formula, etc.)
 - `components/exercises/` — exercise types (multiple-choice, true-false, code, calculation)
-- `components/courses/` — course cards, list, header, progress
-- `components/admin/` — CRUD dialogs for courses/parts/chapters
+- `components/courses/` — book cards, list, header, progress
+- `components/admin/` — CRUD dialogs for books/parts/chapters
 - `components/review-sheets/` — review sheet viewer with markdown renderer
 
 ## Book Data Layout
 
 **Structure:** `books/<Book Title>/OEBPS/`
-- `toc.ncx` — Table of contents (parsed by `/import-course`)
+- `toc.ncx` — Table of contents (parsed by `/reformat-epub`)
+- `course-plan.json` — Book structure generated by `/reformat-epub`
+- `source-map.json` — Mapping chapters → XHTML source files (generated by `/import-book`)
 - `ch01.xhtml`, `ch02.xhtml`, etc. — Chapter content
 - `part01.xhtml`, etc. — Part dividers
 - `Images/` — Book figures/diagrams
@@ -158,9 +159,9 @@ docker-compose up -d                             # Local dev with Docker
 ## Key Conventions
 
 **Backend:**
-- Slugs are kebab-case (courses, chapters)
+- Slugs are kebab-case (books, chapters)
 - Order fields start at 1, enforced by unique constraints
-- Cascading deletes enabled (course → parts → chapters → exercises)
+- Cascading deletes enabled (book → parts → chapters → exercises)
 - Exercise content is polymorphic JSON — schema varies by type (see `api/schemas.py:ExerciseContentUnion`)
 - SQLite foreign keys enabled via PRAGMA in `api/database.py`
 - **Use `/api-endpoint` skill** for backend implementation details
@@ -172,4 +173,3 @@ docker-compose up -d                             # Local dev with Docker
 - Client components need `'use client'` directive
 - Chapter content is stored as HTML and rendered via custom React components in `components/chapters/content/`
 - **Use `/frontend-component` skill** for UI implementation details
-

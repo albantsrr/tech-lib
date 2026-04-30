@@ -84,44 +84,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/courses": {
+    "/api/books": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Courses */
-        get: operations["list_courses_api_courses_get"];
+        /** List Books */
+        get: operations["list_books_api_books_get"];
         put?: never;
-        /** Create Course */
-        post: operations["create_course_api_courses_post"];
+        /** Create Book */
+        post: operations["create_book_api_books_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}": {
+    "/api/books/{slug}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Course */
-        get: operations["get_course_api_courses__slug__get"];
-        /** Update Course */
-        put: operations["update_course_api_courses__slug__put"];
+        /** Get Book */
+        get: operations["get_book_api_books__slug__get"];
+        /** Update Book */
+        put: operations["update_book_api_books__slug__put"];
         post?: never;
-        /** Delete Course */
-        delete: operations["delete_course_api_courses__slug__delete"];
+        /** Delete Book */
+        delete: operations["delete_book_api_books__slug__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}/parts": {
+    "/api/books/{slug}/parts": {
         parameters: {
             query?: never;
             header?: never;
@@ -129,17 +129,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Parts */
-        get: operations["list_parts_api_courses__slug__parts_get"];
+        get: operations["list_parts_api_books__slug__parts_get"];
         put?: never;
         /** Create Part */
-        post: operations["create_part_api_courses__slug__parts_post"];
+        post: operations["create_part_api_books__slug__parts_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}/parts/{part_id}": {
+    "/api/books/{slug}/parts/{part_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -147,18 +147,18 @@ export interface paths {
             cookie?: never;
         };
         /** Get Part */
-        get: operations["get_part_api_courses__slug__parts__part_id__get"];
+        get: operations["get_part_api_books__slug__parts__part_id__get"];
         /** Update Part */
-        put: operations["update_part_api_courses__slug__parts__part_id__put"];
+        put: operations["update_part_api_books__slug__parts__part_id__put"];
         post?: never;
         /** Delete Part */
-        delete: operations["delete_part_api_courses__slug__parts__part_id__delete"];
+        delete: operations["delete_part_api_books__slug__parts__part_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}/chapters": {
+    "/api/books/{slug}/chapters": {
         parameters: {
             query?: never;
             header?: never;
@@ -166,17 +166,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Chapters */
-        get: operations["list_chapters_api_courses__slug__chapters_get"];
+        get: operations["list_chapters_api_books__slug__chapters_get"];
         put?: never;
         /** Create Chapter */
-        post: operations["create_chapter_api_courses__slug__chapters_post"];
+        post: operations["create_chapter_api_books__slug__chapters_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}/chapters/{chapter_slug}": {
+    "/api/books/{slug}/chapters/{chapter_slug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -184,12 +184,12 @@ export interface paths {
             cookie?: never;
         };
         /** Get Chapter */
-        get: operations["get_chapter_api_courses__slug__chapters__chapter_slug__get"];
+        get: operations["get_chapter_api_books__slug__chapters__chapter_slug__get"];
         /** Update Chapter */
-        put: operations["update_chapter_api_courses__slug__chapters__chapter_slug__put"];
+        put: operations["update_chapter_api_books__slug__chapters__chapter_slug__put"];
         post?: never;
         /** Delete Chapter */
-        delete: operations["delete_chapter_api_courses__slug__chapters__chapter_slug__delete"];
+        delete: operations["delete_chapter_api_books__slug__chapters__chapter_slug__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -284,15 +284,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{course_slug}/progress": {
+    "/api/books/{book_slug}/progress": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Course Progress */
-        get: operations["get_course_progress_api_courses__course_slug__progress_get"];
+        /** Get Book Progress */
+        get: operations["get_book_progress_api_books__book_slug__progress_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -301,15 +301,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/courses/{slug}/review-sheets": {
+    "/api/books/{slug}/review-sheets": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Review Sheets For Course */
-        get: operations["list_review_sheets_for_course_api_courses__slug__review_sheets_get"];
+        /** List Review Sheets For Book */
+        get: operations["list_review_sheets_for_book_api_books__slug__review_sheets_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -343,11 +343,80 @@ export interface components {
     schemas: {
         /** Body_upload_image_api_images_upload_post */
         Body_upload_image_api_images_upload_post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
+        };
+        /** BookCreate */
+        BookCreate: {
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Description */
+            description?: string | null;
+            /** Image */
+            image?: string | null;
+            difficulty?: components["schemas"]["BookDifficulty"] | null;
+        };
+        /**
+         * BookDifficulty
+         * @enum {string}
+         */
+        BookDifficulty: "debutant" | "intermediaire" | "avance";
+        /** BookProgressResponse */
+        BookProgressResponse: {
+            /** Book Id */
+            book_id: number;
+            /** Total Chapters */
+            total_chapters: number;
+            /** Completed Chapters */
+            completed_chapters: number;
+            /** Completion Percentage */
+            completion_percentage: number;
+            /** Total Exercises */
+            total_exercises: number;
+            /** Answered Exercises */
+            answered_exercises: number;
+            /** Correct Exercises */
+            correct_exercises: number;
+            /** Completed Chapter Ids */
+            completed_chapter_ids: number[];
+        };
+        /** BookResponse */
+        BookResponse: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Slug */
+            slug: string;
+            /** Description */
+            description: string | null;
+            /** Image */
+            image: string | null;
+            difficulty: components["schemas"]["BookDifficulty"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** BookUpdate */
+        BookUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Image */
+            image?: string | null;
+            difficulty?: components["schemas"]["BookDifficulty"] | null;
         };
         /** CalculationContent */
         CalculationContent: {
@@ -372,8 +441,6 @@ export interface components {
             slug: string;
             /** Content */
             content?: string | null;
-            /** Synopsis */
-            synopsis?: string | null;
             /** Image */
             image?: string | null;
         };
@@ -403,8 +470,6 @@ export interface components {
             slug: string;
             /** Part Id */
             part_id: number | null;
-            /** Synopsis */
-            synopsis: string | null;
         };
         /** ChapterProgressResponse */
         ChapterProgressResponse: {
@@ -424,8 +489,8 @@ export interface components {
         ChapterResponse: {
             /** Id */
             id: number;
-            /** Course Id */
-            course_id: number;
+            /** Book Id */
+            book_id: number;
             /** Part Id */
             part_id: number | null;
             /** Order */
@@ -436,8 +501,6 @@ export interface components {
             slug: string;
             /** Content */
             content: string | null;
-            /** Synopsis */
-            synopsis: string | null;
             /** Image */
             image: string | null;
             /**
@@ -463,8 +526,6 @@ export interface components {
             slug?: string | null;
             /** Content */
             content?: string | null;
-            /** Synopsis */
-            synopsis?: string | null;
             /** Image */
             image?: string | null;
         };
@@ -480,78 +541,6 @@ export interface components {
             tests: string;
             /** Language */
             language: string;
-        };
-        /** CourseCreate */
-        CourseCreate: {
-            /** Title */
-            title: string;
-            /** Slug */
-            slug: string;
-            /** Description */
-            description?: string | null;
-            /** Image */
-            image?: string | null;
-            difficulty?: components["schemas"]["CourseDifficulty"] | null;
-        };
-        /**
-         * CourseDifficulty
-         * @enum {string}
-         */
-        CourseDifficulty: "debutant" | "intermediaire" | "avance";
-        /** CourseProgressResponse */
-        CourseProgressResponse: {
-            /** Course Id */
-            course_id: number;
-            /** Total Chapters */
-            total_chapters: number;
-            /** Completed Chapters */
-            completed_chapters: number;
-            /** Completion Percentage */
-            completion_percentage: number;
-            /** Total Exercises */
-            total_exercises: number;
-            /** Answered Exercises */
-            answered_exercises: number;
-            /** Correct Exercises */
-            correct_exercises: number;
-            /** Completed Chapter Ids */
-            completed_chapter_ids: number[];
-        };
-        /** CourseResponse */
-        CourseResponse: {
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Slug */
-            slug: string;
-            /** Description */
-            description: string | null;
-            /** Image */
-            image: string | null;
-            difficulty: components["schemas"]["CourseDifficulty"] | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** CourseUpdate */
-        CourseUpdate: {
-            /** Title */
-            title?: string | null;
-            /** Slug */
-            slug?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Image */
-            image?: string | null;
-            difficulty?: components["schemas"]["CourseDifficulty"] | null;
         };
         /** ExerciseCreate */
         ExerciseCreate: {
@@ -682,8 +671,8 @@ export interface components {
         PartResponse: {
             /** Id */
             id: number;
-            /** Course Id */
-            course_id: number;
+            /** Book Id */
+            book_id: number;
             /** Order */
             order: number;
             /** Title */
@@ -896,7 +885,7 @@ export interface operations {
             };
         };
     };
-    list_courses_api_courses_get: {
+    list_books_api_books_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -911,12 +900,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CourseResponse"][];
+                    "application/json": components["schemas"]["BookResponse"][];
                 };
             };
         };
     };
-    create_course_api_courses_post: {
+    create_book_api_books_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -925,7 +914,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CourseCreate"];
+                "application/json": components["schemas"]["BookCreate"];
             };
         };
         responses: {
@@ -935,7 +924,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CourseResponse"];
+                    "application/json": components["schemas"]["BookResponse"];
                 };
             };
             /** @description Validation Error */
@@ -949,7 +938,7 @@ export interface operations {
             };
         };
     };
-    get_course_api_courses__slug__get: {
+    get_book_api_books__slug__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -966,7 +955,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CourseResponse"];
+                    "application/json": components["schemas"]["BookResponse"];
                 };
             };
             /** @description Validation Error */
@@ -980,7 +969,7 @@ export interface operations {
             };
         };
     };
-    update_course_api_courses__slug__put: {
+    update_book_api_books__slug__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -991,7 +980,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CourseUpdate"];
+                "application/json": components["schemas"]["BookUpdate"];
             };
         };
         responses: {
@@ -1001,7 +990,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CourseResponse"];
+                    "application/json": components["schemas"]["BookResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1015,7 +1004,7 @@ export interface operations {
             };
         };
     };
-    delete_course_api_courses__slug__delete: {
+    delete_book_api_books__slug__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -1044,7 +1033,7 @@ export interface operations {
             };
         };
     };
-    list_parts_api_courses__slug__parts_get: {
+    list_parts_api_books__slug__parts_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1075,7 +1064,7 @@ export interface operations {
             };
         };
     };
-    create_part_api_courses__slug__parts_post: {
+    create_part_api_books__slug__parts_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1110,7 +1099,7 @@ export interface operations {
             };
         };
     };
-    get_part_api_courses__slug__parts__part_id__get: {
+    get_part_api_books__slug__parts__part_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1142,7 +1131,7 @@ export interface operations {
             };
         };
     };
-    update_part_api_courses__slug__parts__part_id__put: {
+    update_part_api_books__slug__parts__part_id__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -1178,7 +1167,7 @@ export interface operations {
             };
         };
     };
-    delete_part_api_courses__slug__parts__part_id__delete: {
+    delete_part_api_books__slug__parts__part_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -1208,7 +1197,7 @@ export interface operations {
             };
         };
     };
-    list_chapters_api_courses__slug__chapters_get: {
+    list_chapters_api_books__slug__chapters_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1239,7 +1228,7 @@ export interface operations {
             };
         };
     };
-    create_chapter_api_courses__slug__chapters_post: {
+    create_chapter_api_books__slug__chapters_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1274,7 +1263,7 @@ export interface operations {
             };
         };
     };
-    get_chapter_api_courses__slug__chapters__chapter_slug__get: {
+    get_chapter_api_books__slug__chapters__chapter_slug__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1306,7 +1295,7 @@ export interface operations {
             };
         };
     };
-    update_chapter_api_courses__slug__chapters__chapter_slug__put: {
+    update_chapter_api_books__slug__chapters__chapter_slug__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -1342,7 +1331,7 @@ export interface operations {
             };
         };
     };
-    delete_chapter_api_courses__slug__chapters__chapter_slug__delete: {
+    delete_chapter_api_books__slug__chapters__chapter_slug__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -1671,12 +1660,12 @@ export interface operations {
             };
         };
     };
-    get_course_progress_api_courses__course_slug__progress_get: {
+    get_book_progress_api_books__book_slug__progress_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                course_slug: string;
+                book_slug: string;
             };
             cookie?: never;
         };
@@ -1688,7 +1677,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CourseProgressResponse"];
+                    "application/json": components["schemas"]["BookProgressResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1702,7 +1691,7 @@ export interface operations {
             };
         };
     };
-    list_review_sheets_for_course_api_courses__slug__review_sheets_get: {
+    list_review_sheets_for_book_api_books__slug__review_sheets_get: {
         parameters: {
             query?: never;
             header?: never;

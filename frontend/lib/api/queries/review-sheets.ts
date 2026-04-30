@@ -19,7 +19,7 @@ export const useCourseReviewSheets = (courseSlug: string | undefined) => {
   return useQuery({
     queryKey: queryKeys.reviewSheets.byCourse(courseSlug ?? ''),
     queryFn: async () => {
-      const { data } = await apiClient.get<ReviewSheet[]>(`/api/courses/${courseSlug}/review-sheets`);
+      const { data } = await apiClient.get<ReviewSheet[]>(`/api/books/${courseSlug}/review-sheets`);
       return data;
     },
     enabled: !!courseSlug,

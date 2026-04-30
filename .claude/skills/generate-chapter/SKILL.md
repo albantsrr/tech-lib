@@ -1,253 +1,263 @@
 ---
 name: generate-chapter
-description: Génère le contenu HTML pédagogique d'un chapitre à partir d'un plan pré-analysé (fichier temp/chapter_plan_*.md produit par /prepare-chapter). Démarre avec un contexte propre — deuxième moitié du workflow.
+description: Restitue proprement un chapitre depuis le XHTML nettoyé vers un HTML5 propre. Gère les images et supprime les exercices résiduels.
 ---
 
 # Generate Chapter
 
 ## Overview
 
-Ce skill réalise la **phase de génération** : il lit le plan pédagogique sauvegardé par `/prepare-chapter`, charge uniquement les références nécessaires à la rédaction, génère le contenu HTML, et met à jour le chapitre via l'API.
+Ce skill **restitue** un chapitre depuis le XHTML source. Le script nettoie le XHTML et embarque les URLs des images directement dans le fichier — Claude n'a qu'un seul fichier à lire.
 
-**Pré-requis :** le fichier `temp/chapter_plan_{slug}_ch{N:02d}.md` doit exister (produit par `/prepare-chapter`).
-
-**Workflow complet :**
-```
-/prepare-chapter {slug} {N}   → sauvegarde temp/chapter_plan_{slug}_ch{N:02d}.md
-  (réinitialiser la conversation)
-/generate-chapter {slug} {N}  → lit le plan, génère le HTML, met à jour l'API
-```
+---
 
 ## Workflow
 
-### Step 1 : Lire le plan pédagogique
+```
+/generate-chapter <book-slug> <chapter-num> <xhtml-source>
+```
 
-**Lancer le script pour vérifier le plan et récupérer les métadonnées :**
+### Step 1 — Nettoyer et préparer
+
 ```bash
 source brainer_venv/bin/activate
-python .claude/skills/generate-chapter/scripts/generate_chapter.py <course-slug> <chapter-number>
+python .claude/skills/generate-chapter/scripts/generate_chapter.py <book-slug> <chapter-num> <xhtml-source>
 ```
 
-Le script vérifie que le fichier plan existe et affiche les métadonnées clés (chapter_slug, difficulty, posture, strategies).
+Produit dans `temp/` :
+- `chapter_{slug}_ch{N:02d}_cleaned.xhtml` — XHTML nettoyé, avec les `src` des images déjà résolus en `/api/images/...`
 
-**Lire le fichier plan :** `temp/chapter_plan_{slug}_ch{N:02d}.md`
+### Step 2 — Restituer le HTML (sous-agent isolé)
 
-Ce fichier est la **seule source de vérité** pour cette session. Il contient :
-- Les métadonnées (slug, difficulté, posture, stratégies) dans le frontmatter YAML
-- Les 8 réponses du plan pédagogique
-- Les visuels prévus
-- Les points techniques essentiels à préserver
-- Le résumé de continuité pour l'intro (si chapitre > 1)
+Invoquer l'outil **Agent** avec `subagent_type="Snipper"`. **Ne rien faire dans la conversation principale** — tout le travail est délégué. Substituer `{slug}` et `{N:02d}` par les valeurs réelles avant d'invoquer.
 
-⛔ **NE PAS** recharger le XHTML source — les points techniques essentiels sont dans le plan.
-⛔ **NE PAS** recharger les synopsis des chapitres précédents — le résumé de continuité est dans le plan.
+**Prompt à passer à l'Agent (verbatim, chemins substitués) :**
 
-### Step 2 : Charger les références de génération
+```
+Tu transformes du XHTML EPUB nettoyé en HTML5 propre pour Brainer.
 
-Charger **uniquement** les références nécessaires à la rédaction (lire le frontmatter du plan pour déterminer la posture et les stratégies) :
+CHEMINS (absolus) :
+- Source : /home/teissier/tech-lib/temp/chapter_{slug}_ch{N:02d}_cleaned.xhtml
+- Sortie : /home/teissier/tech-lib/temp/chapter_{slug}_ch{N:02d}_output.html
 
-**Toujours :**
-- `.claude/skills/prepare-chapter/references/base/00_principes.md`
-- `.claude/skills/prepare-chapter/references/base/01_structure.md`
-- `.claude/skills/prepare-chapter/references/base/02_langue_francais.md`
+RÈGLES DE RESTITUTION :
 
-**La posture sélectionnée (une seule, selon le frontmatter du plan) :**
-- `.claude/skills/prepare-chapter/references/postures/ingenieur.md`
-- `.claude/skills/prepare-chapter/references/postures/pedagogue-formel.md`
-- `.claude/skills/prepare-chapter/references/postures/vulgarisateur.md`
+Structure HTML5
+- Titres : conserver la hiérarchie exacte (h1/h2/h3/h4)
+- Paragraphes : <p> sans attributs
+- Listes : <ul>/<ol><li>, conserver type, supprimer attributs
+- Tableaux : <table><thead><tbody><tr><th><td>, conserver colspan/rowspan uniquement
+- Emphase : <em> italique, <strong> gras
 
-**Les stratégies sélectionnées (2-4, selon le frontmatter du plan) :**
-- `.claude/skills/prepare-chapter/references/strategies/mecanisme.md`
-- `.claude/skills/prepare-chapter/references/strategies/formalisme.md`
-- `.claude/skills/prepare-chapter/references/strategies/algorithme.md`
-- `.claude/skills/prepare-chapter/references/strategies/protocole.md`
-- `.claude/skills/prepare-chapter/references/strategies/taxonomie.md`
-- `.claude/skills/prepare-chapter/references/strategies/pattern.md`
-- `.claude/skills/prepare-chapter/references/strategies/processus.md`
-- `.claude/skills/prepare-chapter/references/strategies/modele.md`
-- `.claude/skills/prepare-chapter/references/strategies/preuve.md`
-- `.claude/skills/prepare-chapter/references/strategies/securite.md`
+Blocs de code — pattern XHTML d'entrée :
+  <figcaption><span>Bloc de code 2.1 :</span><span>Python</span></figcaption>
+  <div><span>code ici</span></div>
+→ Produire :
+  <pre><code class="language-python">code ici</code></pre>
+Langages autorisés : python, c, bash, javascript, java, assembly. Sinon <pre><code> sans classe.
+Supprimer la figcaption du bloc de code (ce n'est pas une légende de figure).
 
-> `03_diagrammes.md` et `04_illustrations.md` seront chargés au moment où ils sont nécessaires (Steps 5 et 5.5). Ne pas les charger maintenant.
+Images — 3 cas selon l'alt (2e span de figcaption, ou attribut alt direct) :
 
-### Step 3 : Générer le contenu pédagogique
+Cas 1 — FORMULE : alt contient \ (LaTeX : \frac, \vec…), expression symbolique courte sans verbe.
+→ <figure><div class="math-block">LaTeX ici</div><figcaption>Figure N : texte plat</figcaption></figure>
+→ Img orpheline : <span class="math-inline">LaTeX</span>
 
-**Générer le contenu en suivant le plan pédagogique.**
+Cas 2 — TEXTE/CITATION : alt est une phrase complète qui EST le contenu (définition, citation).
+→ <blockquote><p>texte</p></blockquote> ou <p>texte</p>
 
-Le plan guide chaque choix :
-- L'introduction s'ouvre avec la **porte d'entrée** et pose le **fil rouge**
-- Si `chapter_number > 1` : inclure 1-2 phrases de transition depuis le **résumé de continuité** du plan
-- Les sections `<h2>` suivent la **progression** définie dans le plan
-- Les **pièges d'intuition** sont intégrés aux sections pertinentes
-- Les **prérequis implicites** sont rappelés brièvement au moment nécessaire
-- La synthèse répond au **fil rouge** et rappelle le **nœud de difficulté** résolu
-- Les **points techniques essentiels à préserver** du plan doivent tous être couverts
+Cas 3 — IMAGE RÉELLE (défaut) : alt vide, "PIC", ou description visuelle du contenu.
+→ <figure><img src="..." alt="description"/><figcaption>Figure N : description.</figcaption></figure>
 
-**Structure obligatoire (dans cet ordre) :**
+Règles communes images :
+- Supprimer le <p> wrapper autour de <img> dans <figure>
+- src déjà résolu — ne pas modifier
+- figcaption = concaténation des spans en texte plat
+- Si data-missing="true" et pas de formule détectable : <!-- image manquante : nom.jpg -->
+- Ne jamais lire les fichiers image
 
-0. **Introduction** (pas de `<h2>` — paragraphes directs)
-   - 2-3 paragraphes, ton narratif et engageant
-   - Contextualise le chapitre dans le cours
-   - Si chapitre > 1 : 1-2 phrases de pont depuis le "Résumé de continuité" du plan
-   - ⚠️ L'accroche doit passer le **test d'isomorphisme** (voir `00_principes.md`) : si l'analogie peut être remplacée 1:1 par les éléments du concept, la supprimer et préférer une question ou application concrète
+Nettoyage résiduel :
+- Supprimer tous les attributs class, style, id résiduels
+- Unwrap les <span> sans attributs (conserver leur contenu)
+- Supprimer toute section résiduelle d'exercices (heading "Practice", "Exercice", "Réponse"…)
+- Tiret cadratin (—) : remplacer par : dans les titres, , dans le texte courant
 
-0.5. **Mots-clés** (`<h2>Mots-clés</h2>`) — **recommandé pour les chapitres formels/mathématiques**
-   - 2-5 termes nouveaux introduits dans ce chapitre
-   - Définitions courtes en langage naturel (pas de notation formelle)
-   - Format `<dl><dt><dd>` — voir `01_structure.md` pour le template complet
+Interdits :
+- Ne pas modifier le texte
+- Ne pas ajouter <section> ou <article>
+- Ne pas inventer de contenu absent du XHTML source
 
-1. **Objectifs d'apprentissage** (`<h2>Objectifs d'apprentissage</h2>`)
-   - 3-6 objectifs actionnables avec verbes d'action
+IMPÉRATIF : Travaille en silence total. Aucune narration, aucun commentaire intermédiaire.
+Lire → transformer → écrire. Retourner uniquement : "Done: N lignes écrites, M images traitées."
+```
 
-2. **Pourquoi c'est important** (`<h2>Pourquoi c'est important</h2>`)
-   - Impact concret : performance, sécurité, architecture, débogage
-   - 2-4 paragraphes maximum
+### Step 3 — Publier
 
-3. **Sections de contenu** (structure adaptative par type — voir `references/base/01_structure.md`)
-   - Chaque `<h2>` principal adopte la structure correspondant à son type :
-     - **Processus** : Le principe / Comment ça fonctionne / En pratique
-     - **Définition** : De quoi parle-t-on / L'intuition / En pratique
-     - **Distinction** : La confusion courante / La différence réelle / Le test décisif
-     - **Théorème** : Ce que dit le théorème / Pourquoi c'est vrai / En pratique
-     - **Outil** : À quoi ça sert / Comment s'en servir / En pratique / Les pièges
-   - `En pratique` (ou `Le test décisif`) est OBLIGATOIRE dans chaque section
-   - Les types doivent varier entre sections
+```bash
+source brainer_venv/bin/activate
+python .claude/skills/generate-chapter/scripts/generate_chapter.py <book-slug> <chapter-num> --push
+```
 
-4. **Synthèse** (`<h2>Synthèse</h2>`)
-   - Résumé structuré des points clés (3-6 bullets)
-   - Prochaines étapes d'apprentissage
+---
 
-**REFORMULATION — CONTRAINTE ABSOLUE :**
-La formulation doit être originale. Ne jamais copier verbatim depuis le synopsis ou le plan.
+## Règles de restitution (référence — embarquées dans le prompt Agent ci-dessus)
 
-> ⚠️ **Exemples pédagogiques :**
-> Les exemples doivent être **plus simples** que le concept qu'ils illustrent.
-> **Contextes INTERDITS comme support d'exemple :** protocoles, capteurs, IoT, domotique, réseaux industriels, bases de données.
-> **Contextes autorisés :** lampe allumée/éteinte, pile ou face, commander au restaurant, jeu de cartes.
+### Structure HTML5 générale
+- Titres : conserver la hiérarchie exacte du XHTML (h1/h2/h3/h4)
+- Paragraphes : `<p>` simples, sans attributs
+- Listes : `<ul>/<ol><li>` — conserver le type, supprimer attributs
+- Tableaux : `<table><thead><tbody><tr><th><td>` — conserver `colspan`/`rowspan` uniquement
+- Emphase : `<em>` (italique), `<strong>` (gras)
 
-**Contraintes critiques :**
-- ⛔ **TIRET CADRATIN (—) INTERDIT PARTOUT** — utiliser `:` dans les titres, virgules dans le texte
-- ✅ Couvrir TOUS les mécanismes des "Points techniques essentiels" du plan
-- ✅ Réduire à **60% de la longueur originale maximum**
-- ✅ HTML5 sémantique uniquement — pas de styles inline
+### Blocs de code
 
-**HTML :**
-- `<pre><code class="language-python">` pour le code (ou `-c`, `-bash`, `-javascript`, `-mermaid`)
-- Texte préformaté non-code : `<pre><code>` **sans classe**
-- Toujours `<ul>`/`<ol>` pour les listes
-
-**Langue :** Tout le contenu en français — voir `references/base/02_langue_francais.md`
-
-### Step 4 : Audit anti-tiret cadratin (BLOQUANT)
-
-⛔ **NE PAS passer à l'étape 5 avant d'avoir effectué cet audit.**
-
-Parcourir le HTML généré ligne par ligne et chercher le caractère `—` (U+2014) :
-
-1. Lister chaque occurrence avec son contexte
-2. Corriger : `<h2>`/`<h3>` → remplacer par `:` ; `<p>` → remplacer par `,`
-3. Confirmer : **"Audit tiret cadratin : X occurrence(s) corrigée(s)"** (ou "0 trouvé")
-
-### Step 5 : Créer les diagrammes Mermaid
-
-**Charger maintenant : `.claude/skills/prepare-chapter/references/base/03_diagrammes.md`**
-
-Se référer aux **visuels prévus** dans le plan. Créer les diagrammes Mermaid listés (ou décider de ne pas les créer si le test qualité échoue).
+Les livres TeX4ht produisent ce pattern pour les blocs de code :
 
 ```html
-<pre><code class="language-mermaid">
-graph TD
-    classDef primary fill:#4A90D9,stroke:#2c6fad,color:#fff
-    classDef neutral fill:#F0F0F0,stroke:#aaa,color:#333
-
-    A([Composant A]):::primary -->|Flux| B[Composant B]:::neutral
-</code></pre>
+<!-- Pattern à détecter dans le XHTML nettoyé -->
+<figcaption><span>Bloc de code 2.1 :</span><span>Python</span></figcaption>
+<div><span>un_scalaire = 4</span></div>
 ```
-
-- 0-3 diagrammes selon le contenu
-- Chaque diagramme doit être compréhensible en moins de 5 secondes
-- Utiliser `classDef` — nœuds gris unis inacceptables
-- **Zéro diagramme est une réponse valide**
-
-### Step 5.5 : Créer les illustrations SVG (si prévu dans le plan)
-
-**Charger maintenant : `.claude/skills/prepare-chapter/references/base/04_illustrations.md`**
-
-Se référer aux **visuels prévus** dans le plan. Créer les illustrations SVG listées (ou décider de ne pas les créer si le test qualité échoue).
 
 ```html
-<div class="illustration">
-  <svg viewBox="0 0 W H" xmlns="http://www.w3.org/2000/svg">
-    <!-- SVG généré selon les templates de 04_illustrations.md -->
-  </svg>
-  <p class="illustration-caption">Légende obligatoire</p>
-</div>
+<!-- À produire -->
+<pre><code class="language-python">un_scalaire = 4</code></pre>
 ```
 
-- 0-2 illustrations selon le contenu
-- **Zéro illustration est une réponse valide**
+Règles :
+- Identifier la `<figcaption>` "Bloc de code" → extraire le langage du 2e span
+- Le `<div>` suivant contient le code — extraire son texte brut, sans les `<span>`
+- Supprimer la figcaption du bloc de code (ce n'est pas une légende de figure)
+- Langages autorisés : `python`, `c`, `bash`, `javascript`, `java`, `assembly`
+- Si le langage n'est pas reconnu ou absent : `<pre><code>` sans classe
 
-### Step 6 : Mettre à jour le chapitre via l'API
+### Figures et images
 
-**Endpoint :** `PUT /api/courses/{course_slug}/chapters/{chapter_slug}`
+Avant de restituer une image, analyser l'alt disponible pour décider du rendu.
 
-```json
-{
-  "content": "<p>Contenu pédagogique généré...</p>..."
-}
+**L'alt disponible** = 2e span de `<figcaption>` pour les figures, ou attribut `alt` direct pour les imgs orphelines.
+
+---
+
+#### Cas 1 — L'alt est une formule mathématique
+
+Signaux : contient `\` (LaTeX : `\frac`, `\vec`, `\sum`…), ressemble à une expression symbolique (`y = mx + b`, `||v||`, `A^{-1}`), court, sans verbe ni article, pas une phrase en langue naturelle.
+
+```html
+<!-- Pattern source -->
+<figure>
+  <p><img alt="PIC" src="/api/images/slug/formula01.jpg"/></p>
+  <figcaption>
+    <span>Figure 2.1 :</span>
+    <span>\|\mathbf{v}\| = \sqrt{v_1^2 + v_2^2}</span>
+  </figcaption>
+</figure>
 ```
 
-Utiliser le script ou un appel curl direct :
-```bash
-curl -s -X PUT "http://localhost:8000/api/courses/{course_slug}/chapters/{chapter_slug}" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $BRAINER_TOKEN" \
-  -d '{"content": "..."}'
+```html
+<!-- À produire — garder <figure> + <figcaption>, remplacer <img> par math-block -->
+<figure>
+  <div class="math-block">\|\mathbf{v}\| = \sqrt{v_1^2 + v_2^2}</div>
+  <figcaption>Figure 2.1 : ‖v‖ = √(v₁² + v₂²)</figcaption>
+</figure>
 ```
 
-### Step 7 : Rapport final et nettoyage
-
-**Afficher un résumé :**
-- ✅ Chapitre mis à jour : {chapter_title}
-- 📄 Longueur : {word_count} mots
-- 🎨 Diagrammes créés : {diagram_count} (Mermaid) + {illustration_count} (SVG)
-- 🔗 Voir : `http://localhost:3000/courses/{course_slug}/chapters/{chapter_slug}`
-
-**Supprimer le fichier plan :**
-```bash
-rm temp/chapter_plan_{slug}_ch{N:02d}.md
+Pour une img orpheline (pas de `<figure>`) avec alt formule :
+```html
+<!-- À produire -->
+<span class="math-inline">\vec{v} = (v_1, v_2, v_3)</span>
 ```
 
-## Notes importantes
+---
 
-- **Backend requis** sur `http://localhost:8000`
-- **`BRAINER_TOKEN` requis** — obtenir via `POST /api/auth/login`
-- **Le cours et le chapitre doivent déjà exister** (créés par `/import-course`)
-- **Les exercices se créent séparément** via le skill `/create-exercise`
+#### Cas 2 — L'alt est du texte / une citation
 
-## Exemple d'utilisation
+Signaux : phrase complète qui EST le contenu de l'image (définition, citation, énoncé), pas une description visuelle.
+
+```html
+<!-- À produire -->
+<blockquote><p>texte de la citation</p></blockquote>
+```
+ou `<p>texte</p>` si c'est une définition dans le fil du texte.
+
+---
+
+#### Cas 3 — Image réelle ou alt ambigu (défaut)
+
+Signaux : alt vide, `"PIC"`, ou phrase décrivant visuellement le contenu ("Les scalaires sont représentés par des points sur une droite."), diagramme, graphique, illustration.
+
+```html
+<!-- Pattern source -->
+<figure>
+  <p><img alt="PIC" src="/api/images/slug/Image00001.jpg"/></p>
+  <figcaption>
+    <span>Figure 2.1 :</span>
+    <span>Les scalaires sont représentés par des points sur une droite.</span>
+  </figcaption>
+</figure>
+```
+
+```html
+<!-- À produire — comportement standard -->
+<figure>
+  <img src="/api/images/slug/Image00001.jpg" alt="Les scalaires sont représentés par des points sur une droite."/>
+  <figcaption>Figure 2.1 : Les scalaires sont représentés par des points sur une droite.</figcaption>
+</figure>
+```
+
+---
+
+Règles communes :
+- Supprimer le `<p>` wrapper autour de `<img>` dans `<figure>`
+- `src` est déjà résolu — ne pas modifier
+- `<figcaption>` = concaténation des spans en texte plat (ex. "Figure 2.1 : Description.")
+- Si `data-missing="true"` sur l'img et pas de formule détectable : `<!-- image manquante : nom.jpg -->`
+- **Ne jamais lire les fichiers image**
+
+### Nettoyage résiduel
+- Supprimer tous les attributs `class`, `style`, `id` résiduels
+- Supprimer les `<span>` sans attributs (unwrap leur contenu)
+- Si section résiduelle d'exercices détectée (heading "Practice", "Exercice", "Réponse"…) : la supprimer entièrement
+- Tiret cadratin (—) : remplacer par `:` dans les titres, `,` dans le texte
+
+### Ce qu'il ne faut pas faire
+- ⛔ Ne pas modifier le texte
+- ⛔ Ne pas ajouter de `<section>` ou `<article>` artificiels
+- ⛔ Ne pas ajouter de styles inline
+- ⛔ Ne pas inventer de contenu absent du XHTML source
+
+---
+
+## Prérequis
+
+- **Backend** sur `http://localhost:8000`
+- **`BRAINER_TOKEN`** dans `.env`
+- **Livre et chapitre** déjà créés en DB (via `/import-book`)
+
+## Exemple
 
 ```
-/generate-chapter algebre-lineaire-geometrie 3
+/generate-chapter algebre-lineaire-intuition-math-code 2 books/algebre-lineaire-intuition/OEBPS/text00003.html
 ```
 
-Actions :
-1. ✅ Plan trouvé : `temp/chapter_plan_algebre-lineaire-geometrie_ch03.md`
-2. 📋 Posture : pédagogue-formel | Stratégies : formalisme, mécanisme, taxonomie
-3. 📚 Références chargées : 00_principes + 01_structure + 02_langue + 1 posture + 3 stratégies
-4. ✍️ Contenu généré : ~5 200 mots, 2 diagrammes Mermaid
-5. ✅ Audit tiret cadratin : 0 trouvé
-6. ✅ Chapitre mis à jour via API
-7. 🗑️ Plan supprimé
+```
+Step 1: ✅ Chapitre 2 — "Vecteurs" (slug: ch02-vecteurs)
+        Nettoyage XHTML : 68% tokens économisés
+        Images : 18 — URLs embarquées dans le XHTML
+        Fichier nettoyé → temp/chapter_algebre-..._ch02_cleaned.xhtml
+Step 2: → Lecture du XHTML nettoyé...
+        → Restitution HTML5 propre...
+        ✅ Écrit dans temp/chapter_algebre-..._ch02_output.html
+Step 3: ✅ Mis à jour via API
+```
 
 ## Resources
 
 ### scripts/generate_chapter.py
+Nettoie le XHTML, embarque les URLs images, publie le HTML via API.
 
-Vérifie l'existence du plan et fournit les fonctions d'API.
+### scripts/clean_xhtml.py
+Supprime exercices, footnotes, balises TeX4ht et attributs inutiles. Appelé automatiquement en Step 1.
 
-**Usage :**
-```bash
-source brainer_venv/bin/activate
-python .claude/skills/generate-chapter/scripts/generate_chapter.py <course-slug> <chapter-number>
-```
+### references/base/01_structure.md
+Règles HTML5 de sortie avec exemples.

@@ -1,41 +1,41 @@
 #!/usr/bin/env python3
 """
-Generate pedagogical chapter content from a pre-analyzed plan.
+generate_chapter.py — Brainer chapter restitution helper.
 
-This script:
-1. Verifies the chapter plan file exists (produced by /prepare-chapter)
-2. Displays key metadata for Claude to proceed with generation
-3. Provides update_chapter() for Claude to call via API
+Two modes:
+  1. Prepare: clean XHTML, embed image URLs
+     Usage: python generate_chapter.py <book-slug> <chapter-number> <xhtml-path>
 
-Usage:
-    python generate_chapter.py <course-slug> <chapter-number>
-
-Parameters:
-    <course-slug>: Course identifier (e.g., algebre-lineaire-geometrie)
-    <chapter-number>: Chapter number to process (e.g., 1, 5)
-
-Examples:
-    python generate_chapter.py algebre-lineaire-geometrie 1
-    python generate_chapter.py computer-systems-a-programmers-perspective 3
+  2. Push: read temp output HTML and publish via API
+     Usage: python generate_chapter.py <book-slug> <chapter-number> --push
 """
 
 import json
 import os
 import sys
 from pathlib import Path
-from typing import Optional
 
 try:
     import requests
 except ImportError:
     sys.exit("ERROR: requests library not installed. Run: pip install requests")
 
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    sys.exit("ERROR: beautifulsoup4 not installed. Run: pip install beautifulsoup4 lxml")
 
-# Configuration
+from dotenv import load_dotenv
+
+load_dotenv()
+
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 BRAINER_TOKEN = os.getenv("BRAINER_TOKEN", "")
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent.parent
 TEMP_DIR = PROJECT_ROOT / "temp"
+
+sys.path.insert(0, str(Path(__file__).parent))
+from clean_xhtml import clean_xhtml as _clean_xhtml
 
 
 def _auth_headers() -> dict:
@@ -46,129 +46,213 @@ def _auth_headers() -> dict:
 
 
 def check_backend():
-    """Verify backend is accessible."""
     try:
-        requests.get(f"{API_URL}/api/courses", timeout=2)
+        requests.get(f"{API_URL}/api/books", timeout=2)
         return True
     except requests.exceptions.RequestException as e:
-        print(f"\n❌ Backend not accessible at {API_URL}")
-        print(f"   Error: {e}")
-        print(f"   Make sure to run: uvicorn api.main:app --reload --host 0.0.0.0\n")
+        print(f"\n❌ Backend not accessible at {API_URL}: {e}")
+        print(f"   Run: uvicorn api.main:app --reload --host 0.0.0.0\n")
         return False
 
 
-def read_chapter_plan(course_slug: str, chapter_num: int) -> Optional[dict]:
-    """Read and parse the chapter plan file produced by /prepare-chapter."""
-    plan_file = TEMP_DIR / f"chapter_plan_{course_slug}_ch{chapter_num:02d}.md"
-
-    if not plan_file.exists():
-        print(f"❌ Plan file not found: {plan_file}")
-        print(f"   Run /prepare-chapter {course_slug} {chapter_num} first.")
+def get_chapter_info(book_slug: str, chapter_num: int) -> dict | None:
+    response = requests.get(f"{API_URL}/api/books/{book_slug}/chapters", timeout=5)
+    if response.status_code != 200:
+        print(f"❌ Failed to fetch chapters: {response.status_code}")
         return None
-
-    content = plan_file.read_text(encoding="utf-8")
-
-    # Parse YAML frontmatter
-    metadata = {}
-    if content.startswith("---"):
-        end = content.find("---", 3)
-        if end != -1:
-            frontmatter = content[3:end].strip()
-            for line in frontmatter.splitlines():
-                if ":" in line:
-                    key, _, value = line.partition(":")
-                    metadata[key.strip()] = value.strip()
-
-    return {
-        "file": str(plan_file),
-        "content": content,
-        "metadata": metadata,
-    }
+    for ch in response.json():
+        if ch["order"] == chapter_num:
+            return ch
+    return None
 
 
-def update_chapter(course_slug: str, chapter_slug: str, html_content: str) -> bool:
-    """Update chapter content via API."""
+def find_book_dir(book_slug: str) -> Path | None:
+    for book_dir in (PROJECT_ROOT / "books").iterdir():
+        if not book_dir.is_dir():
+            continue
+        source_map = book_dir / "source-map.json"
+        if source_map.exists():
+            try:
+                data = json.loads(source_map.read_text())
+                if data.get("book_slug") == book_slug:
+                    return book_dir
+            except Exception:
+                continue
+    return None
+
+
+def find_images_dir(book_dir: Path) -> Path | None:
+    candidates = [
+        book_dir / "OEBPS" / "Images",
+        book_dir / "images" / "OEBPS",
+        book_dir / "OEBPS" / "OEBPS" / "Images",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def extract_images(xhtml_path: Path, book_slug: str, images_dir: Path | None) -> list[dict]:
+    content = xhtml_path.read_text(encoding="utf-8")
+    soup = BeautifulSoup(content, "lxml")
+
+    images = []
+    seen = set()
+
+    for img in soup.find_all("img"):
+        src = img.get("src", "")
+        if not src or src in seen:
+            continue
+        seen.add(src)
+
+        filename = Path(src).name
+        exists = bool(images_dir and list(images_dir.rglob(filename)))
+
+        images.append({
+            "original_src": src,
+            "filename": filename,
+            "exists": exists,
+            "api_url": f"/api/images/{book_slug}/{filename}",
+        })
+
+    return images
+
+
+def embed_image_urls(content: str, images: list[dict]) -> str:
+    """Replace img src attributes with resolved API URLs directly in the XHTML string."""
+    for img_info in images:
+        original = img_info["original_src"]
+        api_url = img_info["api_url"]
+        suffix = ' data-missing="true"' if not img_info["exists"] else ""
+        content = content.replace(f'src="{original}"', f'src="{api_url}"{suffix}')
+    return content
+
+
+def update_chapter(book_slug: str, chapter_slug: str, html_content: str) -> bool:
     response = requests.put(
-        f"{API_URL}/api/courses/{course_slug}/chapters/{chapter_slug}",
+        f"{API_URL}/api/books/{book_slug}/chapters/{chapter_slug}",
         json={"content": html_content},
         headers=_auth_headers(),
+        timeout=10,
     )
-
     if response.status_code == 200:
         print(f"✅ Chapter '{chapter_slug}' updated successfully")
         return True
-    else:
-        print(f"❌ Failed to update chapter: {response.status_code} - {response.text}")
-        return False
+    print(f"❌ Failed to update chapter: {response.status_code} - {response.text}")
+    return False
 
 
-def create_exercise(chapter_id: int, exercise_data: dict) -> bool:
-    """Create an exercise via API."""
-    response = requests.post(
-        f"{API_URL}/api/chapters/{chapter_id}/exercises",
-        json=exercise_data,
-        headers=_auth_headers(),
-    )
+def prefix(book_slug: str, chapter_num: int) -> str:
+    return f"chapter_{book_slug}_ch{chapter_num:02d}"
 
-    if response.status_code == 201:
-        return True
-    else:
-        print(f"❌ Failed to create exercise: {response.status_code} - {response.text}")
-        return False
+
+def cmd_prepare(book_slug: str, chapter_num: int, xhtml_path: Path):
+    """Clean XHTML, embed image URLs, write single cleaned file."""
+    if not check_backend():
+        sys.exit(1)
+
+    chapter = get_chapter_info(book_slug, chapter_num)
+    if not chapter:
+        print(f"❌ Chapter {chapter_num} not found in book '{book_slug}'")
+        sys.exit(1)
+
+    TEMP_DIR.mkdir(exist_ok=True)
+    raw_content = xhtml_path.read_text(encoding="utf-8")
+    cleaned_content, stats = _clean_xhtml(raw_content)
+
+    cleaned_file = TEMP_DIR / f"{prefix(book_slug, chapter_num)}_cleaned.xhtml"
+    cleaned_file.write_text(cleaned_content, encoding="utf-8")
+
+    book_dir = find_book_dir(book_slug)
+    images_dir = find_images_dir(book_dir) if book_dir else None
+    images = extract_images(cleaned_file, book_slug, images_dir)
+
+    embedded_content = embed_image_urls(cleaned_content, images)
+    cleaned_file.write_text(embedded_content, encoding="utf-8")
+
+    missing = sum(1 for img in images if not img["exists"])
+
+    print("=" * 70)
+    print("  Brainer — Generate Chapter (Restitution)")
+    print("=" * 70)
+    print(f"\n  Book slug:    {book_slug}")
+    print(f"  Chapter:      {chapter_num} — {chapter['title']}")
+    print(f"  Chapter slug: {chapter['slug']}")
+    print(f"  XHTML source: {xhtml_path}")
+    print(f"\n  Nettoyage XHTML :")
+    print(f"    Original : ~{stats['original_tokens']:,} tokens ({stats['original_chars']:,} chars)")
+    print(f"    Nettoyé  : ~{stats['cleaned_tokens']:,} tokens ({stats['cleaned_chars']:,} chars)")
+    print(f"    Économie : {stats['savings_pct']:.0f}%")
+    if stats.get("exercises_removed"):
+        print(f"    Exercices supprimés : {stats['exercises_removed']}")
+    print(f"\n  Images : {len(images)}", end="")
+    if missing:
+        print(f" ({missing} manquantes)", end="")
+    print(" — URLs embarquées dans le XHTML")
+    print(f"\n  Fichier nettoyé → {cleaned_file}")
+    print(f"\n  Next: Claude lit le XHTML nettoyé et écrit :")
+    print(f"    temp/{prefix(book_slug, chapter_num)}_output.html")
+    print()
+
+
+def cmd_push(book_slug: str, chapter_num: int):
+    """Read output HTML from temp/ and push to API."""
+    if not check_backend():
+        sys.exit(1)
+
+    chapter = get_chapter_info(book_slug, chapter_num)
+    if not chapter:
+        print(f"❌ Chapter {chapter_num} not found in book '{book_slug}'")
+        sys.exit(1)
+
+    output_file = TEMP_DIR / f"{prefix(book_slug, chapter_num)}_output.html"
+    if not output_file.exists():
+        print(f"❌ Output file not found: {output_file}")
+        print(f"   Claude must write the restituted HTML there first.")
+        sys.exit(1)
+
+    html_content = output_file.read_text(encoding="utf-8")
+
+    em_dash_count = html_content.count("—")
+    if em_dash_count:
+        print(f"⚠️  {em_dash_count} tiret(s) cadratin(s) détecté(s) — à corriger dans le HTML")
+
+    if update_chapter(book_slug, chapter["slug"], html_content):
+        output_file.unlink()
+        cleaned_file = TEMP_DIR / f"{prefix(book_slug, chapter_num)}_cleaned.xhtml"
+        if cleaned_file.exists():
+            cleaned_file.unlink()
+        print("✅ temp/ nettoyé")
 
 
 def main():
     print("=" * 70)
-    print("  Brainer — Generate Chapter (Content Generation)")
+    print("  Brainer — Generate Chapter")
     print("=" * 70)
 
     if len(sys.argv) < 3:
-        print("\nUsage: python generate_chapter.py <course-slug> <chapter-number>")
-        print("\nExamples:")
-        print("  python generate_chapter.py algebre-lineaire-geometrie 1")
-        print("  python generate_chapter.py computer-systems-a-programmers-perspective 3")
+        print("\nUsage:")
+        print("  python generate_chapter.py <book-slug> <chapter-num> <xhtml-path>  # prepare")
+        print("  python generate_chapter.py <book-slug> <chapter-num> --push        # push")
         sys.exit(1)
 
-    course_slug = sys.argv[1]
+    book_slug = sys.argv[1]
     try:
         chapter_num = int(sys.argv[2])
     except ValueError:
-        print(f"❌ Chapter number must be an integer, got: {sys.argv[2]}")
+        sys.exit(f"❌ Chapter number must be an integer, got: {sys.argv[2]}")
+
+    if len(sys.argv) >= 4 and sys.argv[3] == "--push":
+        cmd_push(book_slug, chapter_num)
+    elif len(sys.argv) >= 4:
+        xhtml_path = Path(sys.argv[3])
+        if not xhtml_path.exists():
+            sys.exit(f"❌ XHTML file not found: {xhtml_path}")
+        cmd_prepare(book_slug, chapter_num, xhtml_path)
+    else:
+        print("❌ Missing argument: provide <xhtml-path> or --push")
         sys.exit(1)
-
-    if not check_backend():
-        sys.exit(1)
-
-    print(f"\n📋 Looking for chapter plan...")
-    plan = read_chapter_plan(course_slug, chapter_num)
-    if not plan:
-        sys.exit(1)
-
-    meta = plan["metadata"]
-    print(f"   ✅ Plan found: {plan['file']}")
-    print(f"\n  Chapter metadata:")
-    print(f"    Course slug:    {meta.get('course_slug', course_slug)}")
-    print(f"    Chapter slug:   {meta.get('chapter_slug', 'N/A')}")
-    print(f"    Chapter number: {meta.get('chapter_number', chapter_num)}")
-    print(f"    Difficulty:     {meta.get('difficulty', 'N/A')}")
-    print(f"    Posture:        {meta.get('posture', 'N/A')}")
-    print(f"    Strategies:     {meta.get('strategies', 'N/A')}")
-
-    print(f"\n  References to load for generation:")
-    posture = meta.get('posture', '').strip()
-    strategies_raw = meta.get('strategies', '[]').strip().strip('[]')
-    strategies = [s.strip() for s in strategies_raw.split(',') if s.strip()]
-
-    print(f"    Base: 00_principes, 01_structure, 02_langue_francais")
-    if posture:
-        print(f"    Posture: {posture}")
-    for s in strategies:
-        print(f"    Strategy: {s}")
-
-    print(f"\n  Plan file: {plan['file']}")
-    print(f"\n  Next: Claude reads the plan and generates pedagogical content")
-    print(f"  Do NOT reload XHTML or previous synopses — the plan is self-contained")
-    print()
 
 
 if __name__ == "__main__":

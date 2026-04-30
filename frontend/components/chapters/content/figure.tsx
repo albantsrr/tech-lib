@@ -74,6 +74,7 @@ export function FigureImage({
             src={imageUrl}
             alt={alt}
             fill
+            unoptimized
             sizes="(max-width: 768px) 100vw, 768px"
             className={cn('object-contain transition-transform duration-300 group-hover:scale-[1.02]', className)}
             priority={false}
@@ -109,6 +110,7 @@ export function FigureImage({
               src={imageUrl}
               alt={alt}
               fill
+              unoptimized
               className="object-contain rounded-lg shadow-2xl"
               sizes="100vw"
             />

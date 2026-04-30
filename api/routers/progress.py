@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..dependencies import get_current_user, get_db
-from ..models import Chapter, Course, Exercise, ExerciseType, User, UserChapterProgress, UserExerciseSubmission
+from ..models import Book, Chapter, Exercise, ExerciseType, User, UserChapterProgress, UserExerciseSubmission
 from ..schemas import (
+    BookProgressResponse,
     ChapterDetailProgressResponse,
     ChapterProgressResponse,
     ChapterProgressUpdate,
-    CourseProgressResponse,
     ExerciseSubmissionCreate,
     ExerciseSubmissionResponse,
 )
@@ -129,7 +129,6 @@ def get_chapter_progress(
         .first()
     )
 
-    # Get all exercises for this chapter to find submissions
     exercise_ids = [
         ex.id for ex in db.query(Exercise.id).filter(Exercise.chapter_id == chapter_id).all()
     ]
@@ -190,17 +189,17 @@ def submit_exercise_answer(
     )
 
 
-@router.get("/courses/{course_slug}/progress", response_model=CourseProgressResponse)
-def get_course_progress(
-    course_slug: str,
+@router.get("/books/{book_slug}/progress", response_model=BookProgressResponse)
+def get_book_progress(
+    book_slug: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    course = db.query(Course).filter(Course.slug == course_slug).first()
-    if not course:
-        raise HTTPException(status_code=404, detail=f"Course '{course_slug}' not found")
+    book = db.query(Book).filter(Book.slug == book_slug).first()
+    if not book:
+        raise HTTPException(status_code=404, detail=f"Book '{book_slug}' not found")
 
-    chapters = db.query(Chapter).filter(Chapter.course_id == course.id).all()
+    chapters = db.query(Chapter).filter(Chapter.book_id == book.id).all()
     chapter_ids = [c.id for c in chapters]
 
     completed_rows = (
@@ -232,8 +231,8 @@ def get_course_progress(
     completed_chapters = len(completed_chapter_ids)
     completion_percentage = (completed_chapters / total_chapters * 100) if total_chapters > 0 else 0.0
 
-    return CourseProgressResponse(
-        course_id=course.id,
+    return BookProgressResponse(
+        book_id=book.id,
         total_chapters=total_chapters,
         completed_chapters=completed_chapters,
         completion_percentage=round(completion_percentage, 1),
